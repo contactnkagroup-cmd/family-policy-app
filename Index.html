@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SurakshaVault — Family & Company Policy Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbars cleanly where appropriate */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Smooth tab & card transitions */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 md:pb-10 select-none sm:select-auto">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerBrandTitle" class="font-bold text-base sm:text-lg tracking-tight truncate">SurakshaVault</h1>
+            <span class="text-[10px] uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-full font-semibold">Pro</span>
+          </div>
+          <p id="headerSubTitle" class="text-xs text-slate-300 truncate">Family & Personal Policy Vault • পলিসি ম্যানেজার</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/10 p-1 rounded-xl">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn-desktop px-3 py-1.5 rounded-lg text-xs font-semibold transition">Dashboard</button>
+        <button onclick="switchTab('policies')" data-nav="policies" class="nav-btn-desktop px-3 py-1.5 rounded-lg text-xs font-semibold transition">Policies</button>
+        <button onclick="openPolicyForm()" data-nav="add" class="nav-btn-desktop px-3 py-1.5 rounded-lg text-xs font-semibold transition">+ Add Policy</button>
+        <button onclick="switchTab('renewals')" data-nav="renewals" class="nav-btn-desktop px-3 py-1.5 rounded-lg text-xs font-semibold transition">Renewals</button>
+        <button onclick="switchTab('family')" data-nav="family" class="nav-btn-desktop px-3 py-1.5 rounded-lg text-xs font-semibold transition">Family</button>
+      </nav>
+
+      <!-- Quick Header Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openPortfolioPrint()" title="Print / Export Statement" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center gap-1.5 text-xs font-medium">
+          <svg class="w-4 h-4 text-indigo-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span class="hidden sm:inline">Statement</span>
+        </button>
+        <button onclick="openSettingsModal()" title="Settings & Backup" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">
+          <svg class="w-4 h-4 text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5 no-print">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-5 fade-in">
+      
+      <!-- Urgent Renewal Alert Banner (Dynamically Rendered) -->
+      <div id="urgentAlertContainer"></div>
+
+      <!-- KPI Summary Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Active Policies</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiActiveCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <p id="kpiTotalSub" class="text-[11px] text-slate-400 mt-0.5">সক্রিয় পলিসি সংখ্যা</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Total Sum Assured</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiSumAssured" class="text-xl sm:text-2xl font-extrabold text-emerald-700">₹0</div>
+            <p id="kpiSumAssuredExact" class="text-[11px] text-slate-400 mt-0.5 truncate">মোট কভারেজ মূল্য</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Annual Premium</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiAnnualPremium" class="text-xl sm:text-2xl font-extrabold text-slate-900">₹0</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">বার্ষিক প্রিমিয়াম খরচ</p>
+          </div>
+        </div>
+
+        <div onclick="switchTab('renewals')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-rose-300 transition flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Due Next 30 Days</span>
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiUpcomingCount" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</div>
+            <p id="kpiUpcomingAmount" class="text-[11px] text-slate-500 mt-0.5">₹0 due soon</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Breakdown Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Coverage by Category -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Policy Category Breakdown</h2>
+              <p class="text-xs text-slate-400">ক্যাটাগরি অনুযায়ী কভারেজ ও প্রিমিয়াম</p>
+            </div>
+            <button onclick="switchTab('policies')" class="text-xs font-semibold text-indigo-600 hover:underline">View All →</button>
+          </div>
+          <div id="categoryBreakdownList" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Family Coverage Distribution -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Family Member Coverage</h2>
+              <p class="text-xs text-slate-400">পরিবারের সদস্যদের সুরক্ষা তালিকা</p>
+            </div>
+            <button onclick="switchTab('family')" class="text-xs font-semibold text-indigo-600 hover:underline">Directory →</button>
+          </div>
+          <div id="familyCoverageList" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Recent / Next Due Policies Quick Preview -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Upcoming Premium Schedule</h2>
+            <p class="text-xs text-slate-400">আসন্ন প্রিমিয়াম জমার তারিখসমূহ</p>
+          </div>
+          <button onclick="openPolicyForm()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm active:scale-95 transition">
+            + New Policy
+          </button>
+        </div>
+        <div id="dashboardUpcomingList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: POLICIES LIST ==================== -->
+    <section id="tab-policies" class="tab-section hidden space-y-4 fade-in">
+      <!-- Search & Filter Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="searchPolicyInput" type="text" oninput="renderPolicies()" placeholder="Search policy no, plan name, LIC, HDFC, member..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+          <button onclick="openPolicyForm()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Add Policy</span>
+          </button>
+        </div>
+
+        <!-- Filter Dropdowns -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="filterMember" onchange="renderPolicies()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Members</option>
+          </select>
+
+          <select id="filterCategory" onchange="renderPolicies()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Categories</option>
+            <option value="Life / Endowment">Life / Endowment</option>
+            <option value="Term Insurance">Term Insurance</option>
+            <option value="Health / Mediclaim">Health / Mediclaim</option>
+            <option value="Motor / Vehicle">Motor / Vehicle</option>
+            <option value="Child / Education">Child / Education</option>
+            <option value="Pension / ULIP">Pension / ULIP</option>
+          </select>
+
+          <select id="filterStatus" onchange="renderPolicies()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Grace Period">Grace Period</option>
+            <option value="Lapsed">Lapsed</option>
+            <option value="Matured">Matured</option>
+          </select>
+
+          <select id="filterInsurer" onchange="renderPolicies()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Insurers</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Policy Count Bar -->
+      <div class="flex items-center justify-between px-1">
+        <p id="filteredPolicyCountText" class="text-xs font-semibold text-slate-500">Showing 0 policies</p>
+        <button onclick="resetFilters()" class="text-xs text-indigo-600 font-medium hover:underline">Reset Filters</button>
+      </div>
+
+      <!-- Policy Cards Grid -->
+      <div id="policyCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: RENEWALS & ALERTS ==================== -->
+    <section id="tab-renewals" class="tab-section hidden space-y-4 fade-in">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-md">
+        <h2 class="font-bold text-lg">Renewal & Premium Tracker</h2>
+        <p class="text-xs text-indigo-100 mt-1">বকেয়া ও আসন্ন প্রিমিয়াম পেমেন্ট ট্র্যাক করুন এবং ১-ক্লিকে রিমাইন্ডার পাঠান বা পেমেন্ট আপডেট করুন।</p>
+      </div>
+
+      <!-- Filter Pills for Renewals -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setRenewalFilter('UPCOMING')" data-rfilter="UPCOMING" class="rfilter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0">Overdue & Next 60 Days</button>
+        <button onclick="setRenewalFilter('ALL')" data-rfilter="ALL" class="rfilter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">Full Calendar (Sorted)</button>
+        <button onclick="setRenewalFilter('HISTORY')" data-rfilter="HISTORY" class="rfilter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">Payment Logs</button>
+      </div>
+
+      <div id="renewalsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: FAMILY MEMBERS ==================== -->
+    <section id="tab-family" class="tab-section hidden space-y-4 fade-in">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base sm:text-lg">Family Members & Nominee Directory</h2>
+          <p class="text-xs text-slate-500">সদস্যদের বয়স, রক্তের গ্রুপ, কেওয়াইসি নোট এবং পলিসি কভারেজ তথ্য</p>
+        </div>
+        <button onclick="openMemberModal()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Add Member</span>
+        </button>
+      </div>
+
+      <div id="familyCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FIXED MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] no-print">
+    <div class="grid grid-cols-5 items-center h-16 px-1">
+      <button onclick="switchTab('dashboard')" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center gap-1 py-1 text-indigo-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+
+      <button onclick="switchTab('policies')" data-mnav="policies" class="mnav-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-semibold">Policies</span>
+      </button>
+
+      <!-- Center Elevated Add Button -->
+      <div class="flex flex-col items-center justify-center -mt-5">
+        <button onclick="openPolicyForm()" class="w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 active:scale-90 transition flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </button>
+        <span class="text-[10px] font-semibold text-slate-600 mt-1">Add</span>
+      </div>
+
+      <button onclick="switchTab('renewals')" data-mnav="renewals" class="mnav-btn relative flex flex-col items-center justify-center gap-1 py-1 text-slate-500">
+        <span id="mobileRenewalBadge" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-rose-500"></span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="text-[10px] font-semibold">Renewals</span>
+      </button>
+
+      <button onclick="switchTab('family')" data-mnav="family" class="mnav-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span class="text-[10px] font-semibold">Family</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT POLICY ==================== -->
+  <div id="policyFormModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="policyFormTitle" class="font-bold text-slate-900 text-base sm:text-lg">Add New Insurance Policy</h3>
+          <p class="text-xs text-slate-500">নতুন পলিসির তথ্য সঠিকভাবে পূরণ করুন</p>
+        </div>
+        <button onclick="closeModal('policyFormModal')" class="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="policyForm" onsubmit="savePolicy(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="editPolicyId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Insurer / Company Name *</label>
+            <input id="fInsurer" type="text" list="insurerSuggestions" required placeholder="e.g., LIC of India, Star Health" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+            <datalist id="insurerSuggestions">
+              <option value="LIC of India"></option>
+              <option value="Star Health & Allied Insurance"></option>
+              <option value="HDFC Life"></option>
+              <option value="ICICI Lombard"></option>
+              <option value="SBI Life Insurance"></option>
+              <option value="Max Life Insurance"></option>
+              <option value="Bajaj Allianz"></option>
+              <option value="New India Assurance"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Plan / Policy Name *</label>
+            <input id="fPlanName" type="text" required placeholder="e.g., Jeevan Anand / Family Health Optima" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Policy Number *</label>
+            <input id="fPolicyNo" type="text" required placeholder="e.g., 492837461" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Policy Category *</label>
+            <select id="fCategory" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+              <option value="Life / Endowment">Life / Endowment (জীবন বীমা)</option>
+              <option value="Term Insurance">Term Insurance (টার্ম প্ল্যান)</option>
+              <option value="Health / Mediclaim">Health / Mediclaim (স্বাস্থ্য বীমা)</option>
+              <option value="Motor / Vehicle">Motor / Vehicle (গাড়ি/বাইক বীমা)</option>
+              <option value="Child / Education">Child / Education (সন্তান ভবিষ্যৎ)</option>
+              <option value="Pension / ULIP">Pension / ULIP (পেনশন/বিনিয়োগ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Policyholder (Member) *</label>
+            <select id="fHolder" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nominee Name & Relation *</label>
+            <input id="fNominee" type="text" required placeholder="e.g., Ananya Chatterjee (Spouse)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sum Assured / Coverage (₹) *</label>
+            <input id="fSumAssured" type="number" min="0" step="1000" required placeholder="e.g., 1000000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Premium (₹) *</label>
+              <input id="fPremium" type="number" min="0" step="1" required placeholder="e.g., 24500" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Frequency *</label>
+              <select id="fFrequency" required class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                <option value="Yearly">Yearly</option>
+                <option value="Half-Yearly">Half-Yearly</option>
+                <option value="Quarterly">Quarterly</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Single">Single Pay</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Policy Start Date *</label>
+            <input id="fStartDate" type="date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Next Premium Due Date *</label>
+            <input id="fNextDueDate" type="date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Maturity / Expiry Date</label>
+            <input id="fMaturityDate" type="date" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Policy Status</label>
+            <select id="fStatus" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+              <option value="Active">Active</option>
+              <option value="Grace Period">Grace Period</option>
+              <option value="Lapsed">Lapsed</option>
+              <option value="Matured">Matured</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Agent / Advisor Name & Phone</label>
+            <input id="fAgent" type="text" placeholder="e.g., Subrata Sen - 9830012345 (Branch: Kolkata)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Vehicle No. / Hospital TPA Details</label>
+            <textarea id="fNotes" rows="2" placeholder="e.g., Auto-debit from SBI A/c, Vehicle WB-02-AB-1234, Cashless TPA ID..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('policyFormModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md active:scale-95 transition">Save Policy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT FAMILY MEMBER ==================== -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="memberModalTitle" class="font-bold text-slate-900 text-base">Add Family Member</h3>
+        <button onclick="closeModal('memberModal')" class="p-2 rounded-xl bg-slate-200/70 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveMember(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="editMemberId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input id="mName" type="text" required placeholder="e.g., Arindam Chatterjee" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Relation *</label>
+            <select id="mRelation" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Self">Self (নিজে)</option>
+              <option value="Spouse">Spouse (স্ত্রী/স্বামী)</option>
+              <option value="Father">Father (বাবা)</option>
+              <option value="Mother">Mother (মা)</option>
+              <option value="Son">Son (ছেলে)</option>
+              <option value="Daughter">Daughter (মেয়ে)</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+            <input id="mDob" type="date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Blood Group</label>
+            <select id="mBlood" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KYC Hint (Last 4 Digits)</label>
+            <input id="mKyc" type="text" placeholder="e.g., PAN: ...89F / UID: ...4412" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('memberModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: PRINTABLE SLIP / POLICY DETAILS ==================== -->
+  <div id="printModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between no-print">
+        <span class="font-semibold text-sm">Document Preview • প্রিন্ট বা PDF সেভ করুন</span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Print / Save PDF</span>
+          </button>
+          <button onclick="closeModal('printModal')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="printArea" class="p-6 sm:p-8 overflow-y-auto bg-white text-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SETTINGS & JSON BACKUP ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="font-bold text-slate-900 text-base">App Settings & Data Backup</h3>
+        <button onclick="closeModal('settingsModal')" class="p-2 rounded-xl bg-slate-200/70 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Family Header Title</label>
+          <div class="flex gap-2">
+            <input id="settingBrandName" type="text" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="saveBrandSetting()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Save</button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <p class="text-xs font-semibold text-slate-700">Backup & Restore (JSON)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportJsonBackup()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span>⬇ Export Backup</span>
+            </button>
+            <label class="px-3 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>⬆ Import Backup</span>
+              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <p class="text-xs font-semibold text-slate-700">Data Reset Options</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="restoreSampleData()" class="px-3 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold">
+              Load Sample Data
+            </button>
+            <button onclick="clearAllData()" class="px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-semibold">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm / Toast Notification -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 no-print">
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <div id="confirmDialog" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <h4 id="confirmTitle" class="font-bold text-slate-900 text-base">Are you sure?</h4>
+      <p id="confirmBody" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirmDialog')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancel</button>
+        <button id="confirmYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE KEYS ====================
+    const STORAGE_KEY = 'surakshavault_data_v1';
+
+    // Helper for dynamic dates relative to today so sample alerts look realistic immediately
+    function getRelativeDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    const DEFAULT_DATA = {
+      brandName: 'Chatterjee Family & Associates',
+      members: [
+        { id: 'm1', name: 'Arindam Chatterjee', relation: 'Self', dob: '1986-05-14', blood: 'O+', kyc: 'PAN: ...492K | UID: ...8821' },
+        { id: 'm2', name: 'Ananya Chatterjee', relation: 'Spouse', dob: '1990-09-22', blood: 'B+', kyc: 'PAN: ...710P | UID: ...3190' },
+        { id: 'm3', name: 'Subhash Chatterjee', relation: 'Father', dob: '1957-02-10', blood: 'O+', kyc: 'PAN: ...118M | UID: ...9045' },
+        { id: 'm4', name: 'Aarav Chatterjee', relation: 'Son', dob: '2017-11-08', blood: 'B+', kyc: 'Birth Reg: WB-2017-884' }
+      ],
+      policies: [
+        {
+          id: 'p1',
+          insurer: 'LIC of India',
+          planName: 'New Jeevan Anand (Table 915)',
+          policyNo: '419827364',
+          category: 'Life / Endowment',
+          holderId: 'm1',
+          nominee: 'Ananya Chatterjee (Spouse)',
+          sumAssured: 1500000,
+          premium: 38450,
+          frequency: 'Yearly',
+          startDate: '2018-03-15',
+          nextDueDate: getRelativeDate(9), // Due in 9 days (triggers Urgent Alert!)
+          maturityDate: '2039-03-15',
+          status: 'Active',
+          agent: 'Pradip Mukherjee - 9830112233',
+          notes: 'Bonus accrued yearly. Auto-reminder set 15 days prior.'
+        },
+        {
+          id: 'p2',
+          insurer: 'Star Health & Allied Insurance',
+          planName: 'Family Health Optima Floater',
+          policyNo: 'P/191114/01/2026/008412',
+          category: 'Health / Mediclaim',
+          holderId: 'm1',
+          nominee: 'Ananya Chatterjee (Spouse)',
+          sumAssured: 1000000,
+          premium: 24890,
+          frequency: 'Yearly',
+          startDate: '2021-06-01',
+          nextDueDate: getRelativeDate(22), // Due in 22 days
+          maturityDate: getRelativeDate(22),
+          status: 'Active',
+          agent: 'Rina Das (Health Advisor) - 9874556677',
+          notes: 'Covers Self, Spouse & Son. Cashless network active.'
+        },
+        {
+          id: 'p3',
+          insurer: 'HDFC Life',
+          planName: 'Click 2 Protect Super Term Plan',
+          policyNo: '24901827',
+          category: 'Term Insurance',
+          holderId: 'm1',
+          nominee: 'Ananya Chatterjee (Spouse)',
+          sumAssured: 10000000, // 1 Crore
+          premium: 18900,
+          frequency: 'Yearly',
+          startDate: '2022-08-10',
+          nextDueDate: getRelativeDate(145),
+          maturityDate: '2051-08-10',
+          status: 'Active',
+          agent: 'Direct Online / HDFC RM',
+          notes: 'Pure Term Cover till age 65 with Critical Illness rider.'
+        },
+        {
+          id: 'p4',
+          insurer: 'LIC of India',
+          planName: 'Jeevan Tarun Child Plan',
+          policyNo: '420918455',
+          category: 'Child / Education',
+          holderId: 'm4',
+          nominee: 'Arindam Chatterjee (Father)',
+          sumAssured: 800000,
+          premium: 16200,
+          frequency: 'Half-Yearly',
+          startDate: '2019-11-20',
+          nextDueDate: getRelativeDate(68),
+          maturityDate: '2042-11-20',
+          status: 'Active',
+          agent: 'Pradip Mukherjee - 9830112233',
+          notes: 'Higher education & marriage milestone survival benefits.'
+        },
+        {
+          id: 'p5',
+          insurer: 'ICICI Lombard',
+          planName: 'Private Car Comprehensive + Zero Dep',
+          policyNo: '3001/28471920/00/000',
+          category: 'Motor / Vehicle',
+          holderId: 'm2',
+          nominee: 'Arindam Chatterjee (Spouse)',
+          sumAssured: 685000,
+          premium: 14200,
+          frequency: 'Yearly',
+          startDate: '2025-04-12',
+          nextDueDate: getRelativeDate(112),
+          maturityDate: getRelativeDate(112),
+          status: 'Active',
+          agent: 'AutoSecure Desk - 9007112200',
+          notes: 'Car Reg: WB-06-T-4590 | Engine Protect & RSA included.'
+        },
+        {
+          id: 'p6',
+          insurer: 'New India Assurance',
+          planName: 'Senior Citizen Mediclaim',
+          policyNo: '5103003425280000912',
+          category: 'Health / Mediclaim',
+          holderId: 'm3',
+          nominee: 'Arindam Chatterjee (Son)',
+          sumAssured: 500000,
+          premium: 29500,
+          frequency: 'Yearly',
+          startDate: '2020-01-15',
+          nextDueDate: getRelativeDate(190),
+          maturityDate: getRelativeDate(190),
+          status: 'Active',
+          agent: 'Rina Das - 9874556677',
+          notes: 'Senior Citizen cover for Father. 80D tax benefit.'
+        }
+      ],
+      paymentLogs: [
+        {
+          id: 'log1',
+          policyId: 'p3',
+          policyNo: '24901827',
+          planName: 'Click 2 Protect Super Term Plan',
+          amount: 18900,
+          paidDate: getRelativeDate(-220),
+          note: 'Paid via UPI / NetBanking'
+        }
+      ]
+    };
+
+    let appState = loadState();
+    let currentTab = 'dashboard';
+    let renewalFilter = 'UPCOMING';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.policies) && Array.isArray(parsed.members)) {
+            return {
+              brandName: parsed.brandName || DEFAULT_DATA.brandName,
+              members: parsed.members,
+              policies: parsed.policies,
+              paymentLogs: parsed.paymentLogs || []
+            };
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      saveState(DEFAULT_DATA);
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // ==================== FORMATTING & DATE HELPERS ====================
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function formatShortINR(num) {
+      const n = Number(num) || 0;
+      if (n >= 10000000) return '₹' + (n / 10000000).toFixed(2).replace(/\.00$/, '') + ' Cr';
+      if (n >= 100000) return '₹' + (n / 100000).toFixed(2).replace(/\.00$/, '') + ' L';
+      if (n >= 1000) return '₹' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d)) return dateStr;
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getDaysUntil(dateStr) {
+      if (!dateStr) return 9999;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getAnnualizedPremium(policy) {
+      const p = Number(policy.premium) || 0;
+      switch (policy.frequency) {
+        case 'Monthly': return p * 12;
+        case 'Quarterly': return p * 4;
+        case 'Half-Yearly': return p * 2;
+        case 'Single': return 0;
+        default: return p;
+      }
+    }
+
+    function advanceDueDate(dateStr, frequency) {
+      const d = new Date((dateStr || new Date().toISOString().split('T')[0]) + 'T00:00:00');
+      if (frequency === 'Monthly') d.setMonth(d.getMonth() + 1);
+      else if (frequency === 'Quarterly') d.setMonth(d.getMonth() + 3);
+      else if (frequency === 'Half-Yearly') d.setMonth(d.getMonth() + 6);
+      else d.setFullYear(d.getFullYear() + 1);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getMemberName(holderId) {
+      const m = appState.members.find(x => x.id === holderId);
+      return m ? m.name : 'Unknown Member';
+    }
+
+    function getCategoryBadgeClass(cat) {
+      if (cat.includes('Health')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (cat.includes('Term')) return 'bg-violet-50 text-violet-700 border-violet-200';
+      if (cat.includes('Motor')) return 'bg-amber-50 text-amber-700 border-amber-200';
+      if (cat.includes('Child')) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (cat.includes('Pension')) return 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200';
+      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Active') return 'bg-emerald-100 text-emerald-800';
+      if (status === 'Grace Period') return 'bg-amber-100 text-amber-800';
+      if (status === 'Lapsed') return 'bg-rose-100 text-rose-800';
+      return 'bg-slate-200 text-slate-700';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function openConfirm(title, body, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      const yesBtn = document.getElementById('confirmYesBtn');
+      yesBtn.onclick = () => {
+        closeModal('confirmDialog');
+        onYes();
+      };
+      document.getElementById('confirmDialog').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      const activeSection = document.getElementById(`tab-${tab}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      // Desktop active pill
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        if (btn.dataset.nav === tab) {
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+          btn.classList.remove('text-slate-200', 'hover:bg-white/10');
+        } else {
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+          btn.classList.add('text-slate-200', 'hover:bg-white/10');
+        }
+      });
+
+      // Mobile bottom bar active state
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        if (btn.dataset.mnav === tab) {
+          btn.classList.add('text-indigo-600');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('text-indigo-600');
+          btn.classList.add('text-slate-500');
+        }
+      });
+
+      refreshAllViews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== RENDER ALL VIEWS ====================
+    function refreshAllViews() {
+      document.getElementById('headerBrandTitle').textContent = appState.brandName;
+      populateFilterDropdowns();
+      renderDashboard();
+      renderPolicies();
+      renderRenewals();
+      renderFamily();
+    }
+
+    function populateFilterDropdowns() {
+      // Member Filter
+      const memberSel = document.getElementById('filterMember');
+      const prevMember = memberSel.value;
+      memberSel.innerHTML = '<option value="ALL">All Members</option>' +
+        appState.members.map(m => `<option value="${m.id}">${m.name} (${m.relation})</option>`).join('');
+      if ([...memberSel.options].some(o => o.value === prevMember)) memberSel.value = prevMember;
+
+      // Insurer Filter
+      const insurerSel = document.getElementById('filterInsurer');
+      const prevInsurer = insurerSel.value;
+      const insurers = [...new Set(appState.policies.map(p => p.insurer))].sort();
+      insurerSel.innerHTML = '<option value="ALL">All Insurers</option>' +
+        insurers.map(ins => `<option value="${ins}">${ins}</option>`).join('');
+      if ([...insurerSel.options].some(o => o.value === prevInsurer)) insurerSel.value = prevInsurer;
+    }
+
+    // ==================== DASHBOARD RENDERING ====================
+    function renderDashboard() {
+      const activePolicies = appState.policies.filter(p => p.status === 'Active' || p.status === 'Grace Period');
+      const totalSA = activePolicies.reduce((sum, p) => sum + (Number(p.sumAssured) || 0), 0);
+      const annualPrem = activePolicies.reduce((sum, p) => sum + getAnnualizedPremium(p), 0);
+
+      const upcoming30 = activePolicies.filter(p => {
+        const days = getDaysUntil(p.nextDueDate);
+        return days <= 30 && p.frequency !== 'Single';
+      }).sort((a, b) => getDaysUntil(a.nextDueDate) - getDaysUntil(b.nextDueDate));
+
+      const upcomingSum = upcoming30.reduce((sum, p) => sum + (Number(p.premium) || 0), 0);
+
+      document.getElementById('kpiActiveCount').textContent = activePolicies.length;
+      document.getElementById('kpiTotalSub').textContent = `Out of ${appState.policies.length} total policies`;
+      document.getElementById('kpiSumAssured').textContent = formatShortINR(totalSA);
+      document.getElementById('kpiSumAssuredExact').textContent = formatINR(totalSA);
+      document.getElementById('kpiAnnualPremium').textContent = formatINR(annualPrem);
+      document.getElementById('kpiUpcomingCount').textContent = upcoming30.length;
+      document.getElementById('kpiUpcomingAmount').textContent = `${formatINR(upcomingSum)} due in 30d`;
+
+      // Mobile renewal dot indicator
+      const badge = document.getElementById('mobileRenewalBadge');
+      if (upcoming30.length > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+
+      // Urgent Alert Banner
+      const alertContainer = document.getElementById('urgentAlertContainer');
+      if (upcoming30.length > 0) {
+        const topPolicy = upcoming30[0];
+        const days = getDaysUntil(topPolicy.nextDueDate);
+        const dayText = days < 0 ? `Overdue by ${Math.abs(days)} days!` : days === 0 ? 'Due Today!' : `Due in ${days} days`;
+        alertContainer.innerHTML = `
+          <div class="bg-gradient-to-r from-rose-600 to-amber-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full">${dayText}</span>
+                  <span class="text-xs text-rose-100">${upcoming30.length} policy renewal(s) pending</span>
+                </div>
+                <p class="font-bold text-sm sm:text-base mt-1">${topPolicy.insurer} — ${topPolicy.planName}</p>
+                <p class="text-xs text-rose-100">Policy #${topPolicy.policyNo} • Premium: <strong>${formatINR(topPolicy.premium)}</strong> (Due: ${formatDate(topPolicy.nextDueDate)})</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="recordPayment('${topPolicy.id}')" class="px-3.5 py-2 bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs rounded-xl shadow-xs active:scale-95 transition">
+                ✓ Mark Paid
+              </button>
+              <button onclick="shareWhatsApp('${topPolicy.id}')" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-xs active:scale-95 transition">
+                WhatsApp
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        alertContainer.innerHTML = '';
+      }
+
+      // Category Breakdown
+      const catMap = {};
+      activePolicies.forEach(p => {
+        if (!catMap[p.category]) catMap[p.category] = { count: 0, sa: 0, prem: 0 };
+        catMap[p.category].count += 1;
+        catMap[p.category].sa += Number(p.sumAssured) || 0;
+        catMap[p.category].prem += getAnnualizedPremium(p);
+      });
+
+      const catListEl = document.getElementById('categoryBreakdownList');
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1].sa - a[1].sa);
+      if (catEntries.length === 0) {
+        catListEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No active policies found.</p>';
+      } else {
+        catListEl.innerHTML = catEntries.map(([cat, info]) => {
+          const pct = totalSA > 0 ? Math.max(6, Math.round((info.sa / totalSA) * 100)) : 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">${cat} <span class="text-slate-400 font-normal">(${info.count})</span></span>
+                <span class="font-bold text-slate-900">${formatShortINR(info.sa)} <span class="text-slate-400 font-normal">• ${formatINR(info.prem)}/yr</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Family Coverage Distribution
+      const famListEl = document.getElementById('familyCoverageList');
+      if (appState.members.length === 0) {
+        famListEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No family members added yet.</p>';
+      } else {
+        famListEl.innerHTML = appState.members.map(m => {
+          const memPolicies = activePolicies.filter(p => p.holderId === m.id);
+          const memSA = memPolicies.reduce((s, p) => s + (Number(p.sumAssured) || 0), 0);
+          const pct = totalSA > 0 ? Math.max(memSA > 0 ? 6 : 0, Math.round((memSA / totalSA) * 100)) : 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">${m.name} <span class="text-[11px] text-slate-400 font-normal">(${m.relation})</span></span>
+                <span class="font-bold text-emerald-700">${formatShortINR(memSA)} <span class="text-slate-400 font-normal">(${memPolicies.length} pol)</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Dashboard Upcoming Schedule (Top 4)
+      const sortedUpcoming = [...activePolicies]
+        .filter(p => p.frequency !== 'Single')
+        .sort((a, b) => getDaysUntil(a.nextDueDate) - getDaysUntil(b.nextDueDate))
+        .slice(0, 4);
+
+      const dashUpEl = document.getElementById('dashboardUpcomingList');
+      if (sortedUpcoming.length === 0) {
+        dashUpEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No upcoming premium schedule.</p>';
+      } else {
+        dashUpEl.innerHTML = sortedUpcoming.map(p => {
+          const days = getDaysUntil(p.nextDueDate);
+          const badgeCls = days < 0 ? 'bg-rose-100 text-rose-700' : days <= 30 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
+          const badgeTxt = days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Today' : `In ${days}d`;
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="font-semibold text-xs sm:text-sm text-slate-800 truncate">${p.planName}</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badgeCls}">${badgeTxt}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${p.insurer} • #${p.policyNo} • ${getMemberName(p.holderId)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-bold text-xs sm:text-sm text-slate-900">${formatINR(p.premium)}</p>
+                <p class="text-[11px] text-slate-400">${formatDate(p.nextDueDate)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== POLICIES LIST RENDERING ====================
+    function resetFilters() {
+      document.getElementById('searchPolicyInput').value = '';
+      document.getElementById('filterMember').value = 'ALL';
+      document.getElementById('filterCategory').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('filterInsurer').value = 'ALL';
+      renderPolicies();
+    }
+
+    function renderPolicies() {
+      const q = (document.getElementById('searchPolicyInput').value || '').trim().toLowerCase();
+      const fMem = document.getElementById('filterMember').value;
+      const fCat = document.getElementById('filterCategory').value;
+      const fStat = document.getElementById('filterStatus').value;
+      const fIns = document.getElementById('filterInsurer').value;
+
+      const filtered = appState.policies.filter(p => {
+        if (fMem !== 'ALL' && p.holderId !== fMem) return false;
+        if (fCat !== 'ALL' && p.category !== fCat) return false;
+        if (fStat !== 'ALL' && p.status !== fStat) return false;
+        if (fIns !== 'ALL' && p.insurer !== fIns) return false;
+        if (q) {
+          const holderName = getMemberName(p.holderId).toLowerCase();
+          const hay = `${p.policyNo} ${p.insurer} ${p.planName} ${p.category} ${holderName} ${p.nominee} ${p.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredPolicyCountText').textContent = `Showing ${filtered.length} of ${appState.policies.length} policies`;
+
+      const container = document.getElementById('policyCardsContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200/80">
+            <p class="font-bold text-slate-700 text-sm">No matching policies found</p>
+            <p class="text-xs text-slate-400 mt-1">ফিল্টার পরিবর্তন করুন অথবা নতুন পলিসি যোগ করুন।</p>
+            <button onclick="openPolicyForm()" class="mt-4 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">+ Add New Policy</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const days = getDaysUntil(p.nextDueDate);
+        const dueAlert = (p.status === 'Active' && p.frequency !== 'Single' && days <= 30)
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${days < 0 ? 'Overdue' : 'Due in ' + days + 'd'}</span>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hover:border-indigo-300 transition flex flex-col justify-between space-y-4">
+            <div>
+              <!-- Top Badges -->
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg border ${getCategoryBadgeClass(p.category)}">${p.category}</span>
+                <div class="flex items-center gap-1.5">
+                  ${dueAlert}
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(p.status)}">${p.status}</span>
+                </div>
+              </div>
+
+              <!-- Title & Insurer -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-indigo-600 uppercase tracking-wide">${p.insurer}</p>
+                  <h3 class="font-bold text-slate-900 text-base leading-snug mt-0.5">${p.planName}</h3>
+                  <p class="text-xs font-mono text-slate-500 mt-0.5">Policy No: <span class="font-semibold text-slate-700">${p.policyNo}</span></p>
+                </div>
+              </div>
+
+              <!-- Financial Box -->
+              <div class="grid grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 mt-3 border border-slate-100">
+                <div>
+                  <p class="text-[11px] text-slate-400">Sum Assured</p>
+                  <p class="font-extrabold text-emerald-700 text-sm sm:text-base">${formatINR(p.sumAssured)}</p>
+                </div>
+                <div>
+                  <p class="text-[11px] text-slate-400">Premium (${p.frequency})</p>
+                  <p class="font-extrabold text-slate-900 text-sm sm:text-base">${formatINR(p.premium)}</p>
+                </div>
+              </div>
+
+              <!-- Metadata Grid -->
+              <div class="grid grid-cols-2 gap-y-2 gap-x-3 text-xs mt-3">
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Policyholder</span>
+                  <span class="font-semibold text-slate-800">${getMemberName(p.holderId)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Nominee</span>
+                  <span class="font-semibold text-slate-800 truncate block">${p.nominee}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Next Due Date</span>
+                  <span class="font-bold text-slate-800">${p.frequency === 'Single' ? 'Paid Single' : formatDate(p.nextDueDate)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Maturity / Expiry</span>
+                  <span class="font-medium text-slate-700">${formatDate(p.maturityDate)}</span>
+                </div>
+              </div>
+
+              ${p.agent ? `<p class="text-[11px] text-slate-500 mt-2.5 pt-2 border-t border-slate-100 truncate">Advisor: <span class="font-medium text-slate-700">${p.agent}</span></p>` : ''}
+              ${p.notes ? `<p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${p.notes}</p>` : ''}
+            </div>
+
+            <!-- Action Buttons Row -->
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-5 gap-1.5">
+              <button onclick="openSinglePolicyPrint('${p.id}')" title="View & Print Slip" class="py-2 px-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span>🖨 Slip</span>
+              </button>
+              <button onclick="recordPayment('${p.id}')" title="Record Premium Payment" class="py-2 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span>✓ Pay</span>
+              </button>
+              <button onclick="shareWhatsApp('${p.id}')" title="Share via WhatsApp" class="py-2 px-1 rounded-xl bg-green-50 hover:bg-green-100 text-green-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span>📲 Share</span>
+              </button>
+              <button onclick="openPolicyForm('${p.id}')" title="Edit Policy" class="py-2 px-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span>✎ Edit</span>
+              </button>
+              <button onclick="deletePolicy('${p.id}')" title="Delete Policy" class="py-2 px-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
+                <span>🗑 Del</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENEWALS & PAYMENT LOGS ====================
+    function setRenewalFilter(mode) {
+      renewalFilter = mode;
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        if (btn.dataset.rfilter === mode) {
+          btn.className = 'rfilter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0';
+        } else {
+          btn.className = 'rfilter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 shrink-0';
+        }
+      });
+      renderRenewals();
+    }
+
+    function renderRenewals() {
+      const container = document.getElementById('renewalsContainer');
+
+      if (renewalFilter === 'HISTORY') {
+        if (!appState.paymentLogs || appState.paymentLogs.length === 0) {
+          container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200/80">No payment records logged yet. Click "✓ Pay" on any policy to record a payment.</div>';
+          return;
+        }
+        container.innerHTML = appState.paymentLogs.map(log => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">PAID</span>
+                <span class="text-xs font-bold text-slate-800">${log.planName}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Policy #${log.policyNo} • Paid on <strong>${formatDate(log.paidDate)}</strong></p>
+              ${log.note ? `<p class="text-[11px] text-slate-400 mt-0.5">${log.note}</p>` : ''}
+            </div>
+            <div class="text-right">
+              <p class="font-extrabold text-emerald-700 text-sm">${formatINR(log.amount)}</p>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      let list = appState.policies
+        .filter(p => (p.status === 'Active' || p.status === 'Grace Period') && p.frequency !== 'Single')
+        .sort((a, b) => getDaysUntil(a.nextDueDate) - getDaysUntil(b.nextDueDate));
+
+      if (renewalFilter === 'UPCOMING') {
+        list = list.filter(p => getDaysUntil(p.nextDueDate) <= 60);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <p class="font-bold text-slate-700 text-sm">No renewals due in the next 60 days!</p>
+            <p class="text-xs text-slate-400 mt-1">সব পলিসি আপ-টু-ডেট রয়েছে।</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const days = getDaysUntil(p.nextDueDate);
+        const statusTag = days < 0
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">Overdue by ${Math.abs(days)} days</span>`
+          : days <= 30
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Due in ${days} days</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Due in ${days} days</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${statusTag}
+                <span class="text-xs font-bold text-indigo-600">${p.insurer}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base">${p.planName} <span class="text-xs font-mono font-normal text-slate-500">(#${p.policyNo})</span></h4>
+              <p class="text-xs text-slate-500">Member: <strong>${getMemberName(p.holderId)}</strong> • Due Date: <strong>${formatDate(p.nextDueDate)}</strong></p>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <div class="sm:text-right">
+                <p class="text-[11px] text-slate-400">${p.frequency}</p>
+                <p class="font-extrabold text-slate-900 text-base">${formatINR(p.premium)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="recordPayment('${p.id}')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition">
+                  ✓ Mark Paid
+                </button>
+                <button onclick="shareWhatsApp('${p.id}')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl active:scale-95 transition">
+                  📲 Remind
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== FAMILY MEMBERS RENDERING ====================
+    function calculateAge(dobStr) {
+      if (!dobStr) return null;
+      const dob = new Date(dobStr + 'T00:00:00');
+      if (isNaN(dob)) return null;
+      const diff = Date.now() - dob.getTime();
+      return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+    }
+
+    function renderFamily() {
+      const container = document.getElementById('familyCardsContainer');
+      if (appState.members.length === 0) {
+        container.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-xs text-slate-400">No family members found. Click "+ Add Member" to start.</div>';
+        return;
+      }
+
+      container.innerHTML = appState.members.map(m => {
+        const memPolicies = appState.policies.filter(p => p.holderId === m.id && (p.status === 'Active' || p.status === 'Grace Period'));
+        const totalCov = memPolicies.reduce((s, p) => s + (Number(p.sumAssured) || 0), 0);
+        const totalPrem = memPolicies.reduce((s, p) => s + getAnnualizedPremium(p), 0);
+        const age = calculateAge(m.dob);
+
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-base flex items-center justify-center shrink-0">
+                  ${m.name.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">${m.name}</h3>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 font-semibold text-slate-700">${m.relation}</span>
+                    ${age !== null ? `<span>• ${age} Yrs</span>` : ''}
+                    ${m.blood ? `<span>• Blood: <strong class="text-rose-600">${m.blood}</strong></span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openMemberModal('${m.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs">✎</button>
+                <button onclick="deleteMember('${m.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">🗑</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Policies</p>
+                <p class="font-extrabold text-slate-900 text-sm mt-0.5">${memPolicies.length}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Coverage</p>
+                <p class="font-extrabold text-emerald-700 text-sm mt-0.5">${formatShortINR(totalCov)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Annual Prem</p>
+                <p class="font-extrabold text-slate-800 text-sm mt-0.5">${formatShortINR(totalPrem)}</p>
+              </div>
+            </div>
+
+            ${m.kyc ? `<p class="text-[11px] font-mono bg-amber-50/70 text-amber-900 px-3 py-1.5 rounded-lg border border-amber-200/60">KYC Ref: ${m.kyc}</p>` : ''}
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-semibold text-slate-400 uppercase">Active Policies Held:</p>
+              ${memPolicies.length === 0
+                ? '<p class="text-xs text-slate-400 italic">No active policies assigned</p>'
+                : memPolicies.map(p => `
+                    <div class="flex items-center justify-between text-xs bg-slate-50/80 px-3 py-2 rounded-lg">
+                      <span class="font-medium text-slate-700 truncate pr-2">${p.insurer} — ${p.planName}</span>
+                      <span class="font-bold text-slate-900 shrink-0">${formatShortINR(p.sumAssured)}</span>
+                    </div>
+                  `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== POLICY CRUD & ACTIONS ====================
+    function openPolicyForm(policyId = null) {
+      const holderSel = document.getElementById('fHolder');
+      holderSel.innerHTML = appState.members.map(m => `<option value="${m.id}">${m.name} (${m.relation})</option>`).join('');
+
+      document.getElementById('policyForm').reset();
+      document.getElementById('editPolicyId').value = '';
+
+      if (policyId) {
+        const p = appState.policies.find(x => x.id === policyId);
+        if (!p) return;
+        document.getElementById('policyFormTitle').textContent = 'Edit Policy Details';
+        document.getElementById('editPolicyId').value = p.id;
+        document.getElementById('fInsurer').value = p.insurer;
+        document.getElementById('fPlanName').value = p.planName;
+        document.getElementById('fPolicyNo').value = p.policyNo;
+        document.getElementById('fCategory').value = p.category;
+        document.getElementById('fHolder').value = p.holderId;
+        document.getElementById('fNominee').value = p.nominee;
+        document.getElementById('fSumAssured').value = p.sumAssured;
+        document.getElementById('fPremium').value = p.premium;
+        document.getElementById('fFrequency').value = p.frequency;
+        document.getElementById('fStartDate').value = p.startDate;
+        document.getElementById('fNextDueDate').value = p.nextDueDate;
+        document.getElementById('fMaturityDate').value = p.maturityDate || '';
+        document.getElementById('fStatus').value = p.status;
+        document.getElementById('fAgent').value = p.agent || '';
+        document.getElementById('fNotes').value = p.notes || '';
+      } else {
+        document.getElementById('policyFormTitle').textContent = 'Add New Insurance Policy';
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('fStartDate').value = today;
+        document.getElementById('fNextDueDate').value = getRelativeDate(30);
+      }
+
+      document.getElementById('policyFormModal').classList.remove('hidden');
+    }
+
+    function savePolicy(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editPolicyId').value;
+      const payload = {
+        id: editId || 'pol_' + Date.now(),
+        insurer: document.getElementById('fInsurer').value.trim(),
+        planName: document.getElementById('fPlanName').value.trim(),
+        policyNo: document.getElementById('fPolicyNo').value.trim(),
+        category: document.getElementById('fCategory').value,
+        holderId: document.getElementById('fHolder').value,
+        nominee: document.getElementById('fNominee').value.trim(),
+        sumAssured: Number(document.getElementById('fSumAssured').value) || 0,
+        premium: Number(document.getElementById('fPremium').value) || 0,
+        frequency: document.getElementById('fFrequency').value,
+        startDate: document.getElementById('fStartDate').value,
+        nextDueDate: document.getElementById('fNextDueDate').value,
+        maturityDate: document.getElementById('fMaturityDate').value,
+        status: document.getElementById('fStatus').value,
+        agent: document.getElementById('fAgent').value.trim(),
+        notes: document.getElementById('fNotes').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.policies.findIndex(p => p.id === editId);
+        if (idx !== -1) appState.policies[idx] = payload;
+        showToast('Policy updated successfully!');
+      } else {
+        appState.policies.unshift(payload);
+        showToast('New policy added!');
+      }
+
+      saveState();
+      closeModal('policyFormModal');
+      refreshAllViews();
+    }
+
+    function deletePolicy(policyId) {
+      const p = appState.policies.find(x => x.id === policyId);
+      if (!p) return;
+      openConfirm(
+        'Delete Policy?',
+        `Are you sure you want to remove "${p.planName}" (#${p.policyNo}) from your vault?`,
+        () => {
+          appState.policies = appState.policies.filter(x => x.id !== policyId);
+          saveState();
+          refreshAllViews();
+          showToast('Policy deleted');
+        }
+      );
+    }
+
+    function recordPayment(policyId) {
+      const p = appState.policies.find(x => x.id === policyId);
+      if (!p) return;
+
+      const nextDate = p.frequency === 'Single' ? p.nextDueDate : advanceDueDate(p.nextDueDate, p.frequency);
+      openConfirm(
+        'Confirm Premium Payment',
+        `Record payment of ${formatINR(p.premium)} for ${p.insurer} (${p.planName})? Next due date will advance to ${formatDate(nextDate)}.`,
+        () => {
+          const today = new Date().toISOString().split('T')[0];
+          appState.paymentLogs.unshift({
+            id: 'log_' + Date.now(),
+            policyId: p.id,
+            policyNo: p.policyNo,
+            planName: p.planName,
+            amount: p.premium,
+            paidDate: today,
+            note: `Marked paid (${p.frequency} cycle)`
+          });
+          p.nextDueDate = nextDate;
+          if (p.status === 'Grace Period') p.status = 'Active';
+          saveState();
+          refreshAllViews();
+          showToast('Payment recorded & next due date updated!');
+        }
+      );
+    }
+
+    function shareWhatsApp(policyId) {
+      const p = appState.policies.find(x => x.id === policyId);
+      if (!p) return;
+      const msg = `*Insurance Policy Reminder / Details*\n` +
+        `• Insurer: ${p.insurer}\n` +
+        `• Plan: ${p.planName}\n` +
+        `• Policy No: ${p.policyNo}\n` +
+        `• Holder: ${getMemberName(p.holderId)}\n` +
+        `• Sum Assured: ${formatINR(p.sumAssured)}\n` +
+        `• Premium: ${formatINR(p.premium)} (${p.frequency})\n` +
+        `• Next Due Date: ${formatDate(p.nextDueDate)}\n` +
+        `• Nominee: ${p.nominee}`;
+
+      const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // ==================== MEMBER CRUD ====================
+    function openMemberModal(memberId = null) {
+      document.getElementById('editMemberId').value = '';
+      document.getElementById('mName').value = '';
+      document.getElementById('mRelation').value = 'Self';
+      document.getElementById('mDob').value = '';
+      document.getElementById('mBlood').value = 'O+';
+      document.getElementById('mKyc').value = '';
+
+      if (memberId) {
+        const m = appState.members.find(x => x.id === memberId);
+        if (!m) return;
+        document.getElementById('memberModalTitle').textContent = 'Edit Family Member';
+        document.getElementById('editMemberId').value = m.id;
+        document.getElementById('mName').value = m.name;
+        document.getElementById('mRelation').value = m.relation;
+        document.getElementById('mDob').value = m.dob || '';
+        document.getElementById('mBlood').value = m.blood || 'O+';
+        document.getElementById('mKyc').value = m.kyc || '';
+      } else {
+        document.getElementById('memberModalTitle').textContent = 'Add Family Member';
+      }
+      document.getElementById('memberModal').classList.remove('hidden');
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editMemberId').value;
+      const memberObj = {
+        id: editId || 'mem_' + Date.now(),
+        name: document.getElementById('mName').value.trim(),
+        relation: document.getElementById('mRelation').value,
+        dob: document.getElementById('mDob').value,
+        blood: document.getElementById('mBlood').value,
+        kyc: document.getElementById('mKyc').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.members.findIndex(m => m.id === editId);
+        if (idx !== -1) appState.members[idx] = memberObj;
+        showToast('Member updated');
+      } else {
+        appState.members.push(memberObj);
+        showToast('Family member added');
+      }
+      saveState();
+      closeModal('memberModal');
+      refreshAllViews();
+    }
+
+    function deleteMember(memberId) {
+      const hasPolicies = appState.policies.some(p => p.holderId === memberId);
+      if (hasPolicies) {
+        showToast('Cannot delete member with assigned policies');
+        return;
+      }
+      openConfirm('Remove Family Member?', 'Remove this member from the directory?', () => {
+        appState.members = appState.members.filter(m => m.id !== memberId);
+        saveState();
+        refreshAllViews();
+        showToast('Member removed');
+      });
+    }
+
+    // ==================== PRINTABLE SLIPS & STATEMENTS ====================
+    function openSinglePolicyPrint(policyId) {
+      const p = appState.policies.find(x => x.id === policyId);
+      if (!p) return;
+      const generatedDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="border-2 border-slate-800 rounded-2xl p-6 space-y-5">
+          <div class="flex items-start justify-between border-b-2 border-slate-200 pb-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-indigo-700">${appState.brandName}</p>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-1">INSURANCE POLICY SUMMARY SLIP</h2>
+              <p class="text-xs text-slate-500">Generated on ${generatedDate}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border border-slate-300 bg-slate-100">${p.status.toUpperCase()}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="text-xs text-slate-400">Insurance Company</p>
+              <p class="font-bold text-slate-900">${p.insurer}</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Policy Number</p>
+              <p class="font-mono font-bold text-slate-900">${p.policyNo}</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Plan Name & Category</p>
+              <p class="font-bold text-slate-900">${p.planName} (${p.category})</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Policyholder Name</p>
+              <p class="font-bold text-slate-900">${getMemberName(p.holderId)}</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Registered Nominee</p>
+              <p class="font-bold text-slate-900">${p.nominee}</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400">Advisor / Branch Contact</p>
+              <p class="font-medium text-slate-800">${p.agent || 'N/A'}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 bg-slate-100 p-4 rounded-xl border border-slate-200">
+            <div>
+              <p class="text-xs text-slate-500">Sum Assured</p>
+              <p class="text-lg font-extrabold text-slate-900">${formatINR(p.sumAssured)}</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Installment Premium</p>
+              <p class="text-lg font-extrabold text-slate-900">${formatINR(p.premium)} <span class="text-xs font-normal">(${p.frequency})</span></p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Next Due Date</p>
+              <p class="text-lg font-extrabold text-rose-700">${p.frequency === 'Single' ? 'Paid' : formatDate(p.nextDueDate)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-xs border-t border-slate-200 pt-3">
+            <p><span class="text-slate-400">Commencement Date:</span> <strong>${formatDate(p.startDate)}</strong></p>
+            <p><span class="text-slate-400">Maturity / Expiry Date:</span> <strong>${formatDate(p.maturityDate)}</strong></p>
+          </div>
+
+          ${p.notes ? `<div class="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200"><strong>Notes:</strong> ${p.notes}</div>` : ''}
+        </div>
+      `;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function openPortfolioPrint() {
+      const activePolicies = appState.policies.filter(p => p.status === 'Active' || p.status === 'Grace Period');
+      const totalSA = activePolicies.reduce((s, p) => s + (Number(p.sumAssured) || 0), 0);
+      const totalAnnual = activePolicies.reduce((s, p) => s + getAnnualizedPremium(p), 0);
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">${appState.brandName}</h1>
+              <p class="text-xs font-semibold text-slate-600">CONSOLIDATED INSURANCE PORTFOLIO STATEMENT</p>
+            </div>
+            <div class="text-right text-xs text-slate-500">
+              <p>Date: <strong>${todayStr}</strong></p>
+              <p>Active Policies: <strong>${activePolicies.length}</strong></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 bg-slate-100 p-3.5 rounded-xl border border-slate-200 text-center">
+            <div>
+              <p class="text-[11px] text-slate-500 uppercase">Total Active Policies</p>
+              <p class="text-base font-extrabold text-slate-900">${activePolicies.length}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-500 uppercase">Total Sum Assured</p>
+              <p class="text-base font-extrabold text-emerald-700">${formatINR(totalSA)}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-500 uppercase">Est. Annual Outflow</p>
+              <p class="text-base font-extrabold text-slate-900">${formatINR(totalAnnual)}</p>
+            </div>
+          </div>
+
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-2 border border-slate-700">Insurer & Plan</th>
+                <th class="p-2 border border-slate-700">Policy No.</th>
+                <th class="p-2 border border-slate-700">Member / Nominee</th>
+                <th class="p-2 border border-slate-700 text-right">Sum Assured</th>
+                <th class="p-2 border border-slate-700 text-right">Premium</th>
+                <th class="p-2 border border-slate-700">Next Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${appState.policies.map(p => `
+                <tr class="border-b border-slate-200">
+                  <td class="p-2 border border-slate-200">
+                    <strong>${p.insurer}</strong><br/>
+                    <span class="text-slate-600">${p.planName}</span>
+                  </td>
+                  <td class="p-2 border border-slate-200 font-mono">${p.policyNo}</td>
+                  <td class="p-2 border border-slate-200">
+                    <strong>${getMemberName(p.holderId)}</strong><br/>
+                    <span class="text-slate-500">Nom: ${p.nominee}</span>
+                  </td>
+                  <td class="p-2 border border-slate-200 text-right font-semibold">${formatINR(p.sumAssured)}</td>
+                  <td class="p-2 border border-slate-200 text-right">${formatINR(p.premium)}<br/><span class="text-[10px] text-slate-500">${p.frequency}</span></td>
+                  <td class="p-2 border border-slate-200">${p.frequency === 'Single' ? 'Single' : formatDate(p.nextDueDate)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <p class="text-[11px] text-slate-400 pt-2">Note: This is a personal/family policy reference sheet generated via SurakshaVault.</p>
+        </div>
+      `;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    // ==================== SETTINGS & BACKUP ====================
+    function openSettingsModal() {
+      document.getElementById('settingBrandName').value = appState.brandName;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function saveBrandSetting() {
+      const val = document.getElementById('settingBrandName').value.trim();
+      if (val) {
+        appState.brandName = val;
+        saveState();
+        refreshAllViews();
+        showToast('Header title updated!');
+      }
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `policy_vault_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.policies) && Array.isArray(imported.members)) {
+            appState = imported;
+            saveState();
+            refreshAllViews();
+            closeModal('settingsModal');
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup file format');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreSampleData() {
+      openConfirm('Load Sample Data?', 'This will replace current entries with default Indian family sample policies.', () => {
+        appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveState();
+        refreshAllViews();
+        closeModal('settingsModal');
+        showToast('Sample data restored');
+      });
+    }
+
+    function clearAllData() {
+      openConfirm('Clear All Policies?', 'All policies and payment logs will be erased. You can add fresh data afterwards.', () => {
+        appState.policies = [];
+        appState.paymentLogs = [];
+        saveState();
+        refreshAllViews();
+        closeModal('settingsModal');
+        showToast('All policies cleared');
+      });
+    }
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
