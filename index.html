@@ -3,24 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Agarwal Family Policy & Document Vault</title>
+  <title>Family Policy & Document Vault</title>
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-2: #0f766e;
-      --bg: #f1f5f9;
+      --navy: #1e293b;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --doc-bg: #ede9fe;
-      --doc-text: #5b21b6;
+
+      /* Distinct Block Colors */
+      --pending-bg: #fff1f2;
+      --pending-border: #fda4af;
+      --pending-accent: #e11d48;
+
+      --due-bg: #fffbeb;
+      --due-border: #fcd34d;
+      --due-accent: #d97706;
+
+      --exp-bg: #fef2f2;
+      --exp-border: #fca5a5;
+      --exp-accent: #b91c1c;
+
+      --act-bg: #ecfdf5;
+      --act-border: #6ee7b7;
+      --act-accent: #059669;
     }
 
     * {
@@ -32,24 +42,24 @@
     }
 
     body {
-      background: var(--bg);
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 260px);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 92px;
       min-height: 100vh;
     }
 
-    /* Sticky Header with Always-Visible Back Button */
+    /* Sticky Top Header with Always-Visible Back Button */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      z-index: 120;
+      background: linear-gradient(135deg, #4338ca 0%, #0ea5e9 100%);
       color: #fff;
       padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 6px 18px rgba(67, 56, 202, 0.22);
     }
 
     .topbar-left {
@@ -60,20 +70,24 @@
     }
 
     .btn-back {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #fff;
-      padding: 7px 11px;
-      border-radius: 9px;
+      padding: 7px 12px;
+      border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateX(-2px);
     }
 
     .btn-back:active {
       transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.3);
     }
 
     .brand-info h1 {
@@ -86,103 +100,208 @@
 
     .brand-info p {
       font-size: 11px;
-      opacity: 0.88;
+      opacity: 0.9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .btn-print {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       color: #fff;
       padding: 7px 10px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-print:hover {
+      background: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
     }
 
     .wrap {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       padding: 14px;
     }
 
     .view {
       display: none;
-      animation: fade 0.18s ease;
+      animation: fadeView 0.22s ease;
     }
 
     .view.active {
       display: block;
     }
 
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(4px); }
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Dashboard Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+    /* Colorful Home Status Blocks */
+    .home-block {
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    .home-block:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
 
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+    .block-pending {
+      background: linear-gradient(145deg, #fff1f2 0%, #ffffff 70%);
+      border-color: var(--pending-border);
     }
 
-    .kpi-val {
-      font-size: 19px;
+    .block-due {
+      background: linear-gradient(145deg, #fffbeb 0%, #ffffff 70%);
+      border-color: var(--due-border);
+    }
+
+    .block-expired {
+      background: linear-gradient(145deg, #fef2f2 0%, #ffffff 70%);
+      border-color: var(--exp-border);
+    }
+
+    .block-active {
+      background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 70%);
+      border-color: var(--act-border);
+    }
+
+    .block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
+    }
+
+    .block-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-title {
+      font-size: 14.5px;
       font-weight: 800;
-      color: var(--primary);
-      margin-top: 4px;
     }
 
-    .kpi-sub {
-      font-size: 11px;
+    .block-pending .block-title { color: var(--pending-accent); }
+    .block-due .block-title { color: var(--due-accent); }
+    .block-expired .block-title { color: var(--exp-accent); }
+    .block-active .block-title { color: var(--act-accent); }
+
+    .count-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .block-pending .count-pill { background: var(--pending-accent); }
+    .block-due .count-pill { background: var(--due-accent); }
+    .block-expired .count-pill { background: var(--exp-accent); }
+    .block-active .count-pill { background: var(--act-accent); }
+
+    /* Minimal List Rows on Home Page (Only Edit & Delete) */
+    .home-list-item {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .home-list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .home-list-item:hover {
+      transform: translateX(3px);
+      background: #ffffff;
+    }
+
+    .home-item-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .home-item-sub {
+      font-size: 11.5px;
       color: var(--muted);
       margin-top: 2px;
     }
 
+    .home-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .mini-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+
+    .mini-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mini-edit { background: #e0e7ff; color: #3730a3; }
+    .mini-del { background: #fee2e2; color: #b91c1c; }
+
+    .empty-note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    /* Policies & Docs Cards */
     .sec-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 14px 0 8px;
+      margin: 6px 0 10px;
     }
 
     .sec-head h2 {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
+      color: var(--text);
     }
 
-    .link-action {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Filter Bar */
     .filters {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -192,7 +311,7 @@
 
     .filters input, .filters select {
       padding: 10px 11px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: #fff;
       font-size: 13px;
@@ -204,14 +323,19 @@
       grid-column: 1 / -1;
     }
 
-    /* Policy Item Card */
     .p-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 13px;
       margin-bottom: 11px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .p-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
     }
 
     .p-top {
@@ -224,7 +348,6 @@
     .p-holder {
       font-size: 15px;
       font-weight: 800;
-      color: var(--text);
     }
 
     .p-sub {
@@ -244,15 +367,15 @@
       padding: 3px 8px;
       border-radius: 999px;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    .b-active { background: var(--success-bg); color: var(--success); }
-    .b-due { background: var(--warn-bg); color: var(--warn); }
-    .b-matured { background: #e2e8f0; color: #334155; }
-    .b-doc-ok { background: var(--doc-bg); color: var(--doc-text); }
-    .b-doc-pending { background: var(--danger-bg); color: var(--danger); }
+    .b-act { background: #dcfce7; color: #15803d; }
+    .b-due { background: #fef3c7; color: #b45309; }
+    .b-exp { background: #fee2e2; color: #b91c1c; }
+    .b-doc-ok { background: #ede9fe; color: #5b21b6; }
+    .b-doc-pend { background: #ffe4e6; color: #be123c; }
 
     .p-grid {
       display: grid;
@@ -269,21 +392,11 @@
       display: block;
       font-size: 10px;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .p-cell strong {
       font-size: 12.5px;
-      color: var(--text);
-    }
-
-    .p-meta-line {
-      font-size: 11.5px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 9px;
     }
 
     .p-btns {
@@ -294,7 +407,7 @@
 
     .act-btn {
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 8px 5px;
       font-size: 11.5px;
       font-weight: 700;
@@ -303,12 +416,22 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .act-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+
+    .act-btn:active {
+      transform: scale(0.95);
     }
 
     .act-pay { background: #dbeafe; color: #1d4ed8; }
-    .act-rem { background: var(--warn-bg); color: var(--warn); }
-    .act-wa { background: var(--success-bg); color: var(--success); }
-    .act-doc { background: var(--doc-bg); color: var(--doc-text); }
+    .act-rem { background: #fef3c7; color: #b45309; }
+    .act-wa { background: #dcfce7; color: #15803d; }
+    .act-doc { background: #ede9fe; color: #5b21b6; }
 
     .p-foot {
       display: flex;
@@ -320,13 +443,23 @@
       font-size: 11.5px;
     }
 
-    /* Form & Document Box */
+    .link-action {
+      background: none;
+      border: none;
+      color: var(--indigo);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Form & Docs Vault */
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
     }
 
     .fg {
@@ -338,7 +471,6 @@
       font-size: 12px;
       font-weight: 700;
       margin-bottom: 4px;
-      color: var(--text);
     }
 
     .fg input, .fg select {
@@ -360,7 +492,7 @@
     .doc-slot {
       border: 1px solid var(--border);
       background: #f8fafc;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 10px;
       margin-bottom: 10px;
     }
@@ -378,8 +510,8 @@
       font-size: 10px;
       padding: 2px 7px;
       border-radius: 999px;
-      background: var(--danger-bg);
-      color: var(--danger);
+      background: #ffe4e6;
+      color: #be123c;
       font-weight: 800;
     }
 
@@ -394,14 +526,20 @@
 
     .btn-primary {
       width: 100%;
-      background: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
       color: #fff;
       border: none;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
     }
 
     .btn-secondary {
@@ -409,10 +547,46 @@
       color: var(--text);
       border: none;
       padding: 8px 11px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    /* Docs Tab Item */
+    .doc-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 8px;
+    }
+
+    .doc-entry-title {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .doc-entry-sub {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .doc-entry-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     /* Modals */
@@ -423,7 +597,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 250;
+      z-index: 260;
     }
 
     .modal-bg.open {
@@ -433,22 +607,14 @@
     .modal-card {
       background: #fff;
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       max-height: 88vh;
       overflow-y: auto;
       border-radius: 18px 18px 0 0;
       padding: 16px;
     }
 
-    .doc-row-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-      background: #f8fafc;
-    }
-
-    .doc-preview-box {
+    .preview-box {
       white-space: pre-line;
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -458,46 +624,74 @@
       margin: 10px 0;
     }
 
-    /* Bottom Nav */
+    /* Styled Bottom Navigation with Hover & Tap Animations */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 8px;
-      z-index: 120;
-      box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.06);
+      padding: 6px;
+      z-index: 150;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
     }
 
     .nav-btn {
-      background: none;
+      background: transparent;
       border: none;
+      border-radius: 13px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       color: var(--muted);
       font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
-      padding: 3px 0;
+      padding: 6px 2px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: #eef2ff;
+      color: var(--indigo);
+      transform: translateY(-3px);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.92);
     }
 
     .nav-btn.active {
-      color: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
     }
 
     .nav-btn span.ic {
       font-size: 17px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-btn:hover span.ic {
+      transform: scale(1.14);
     }
 
     .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 86px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -518,20 +712,20 @@
     }
 
     @media print {
-      .topbar, .bottom-nav, .p-btns, .p-foot, .filters { display: none !important; }
+      .topbar, .bottom-nav, .home-item-actions, .p-btns, .p-foot, .filters, .doc-entry-btns { display: none !important; }
       body { background: #fff; padding: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header with Always-Visible Back Button -->
+  <!-- Always-Visible In-App Back Button Header -->
   <header class="topbar">
     <div class="topbar-left">
       <button class="btn-back" onclick="goBackApp()">← Back</button>
       <div class="brand-info">
-        <h1 id="appTitle">Family Policy & Doc Vault</h1>
-        <p id="appSub">28 Records Loaded • Premium & Documents</p>
+        <h1 id="appTitle">Family Policy Vault</h1>
+        <p id="appSub">28 Policies • Status Blocks & Documents</p>
       </div>
     </div>
     <button class="btn-print" onclick="window.print()">🖨️ Print</button>
@@ -539,49 +733,75 @@
 
   <main class="wrap">
 
-    <!-- 1. HOME / DASHBOARD -->
+    <!-- 1. COLORFUL HOME PAGE (Separate Blocks + List Only + Edit/Delete Only) -->
     <section id="view-home" class="view active">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Policies</div>
-          <div class="kpi-val" id="kTotal">0</div>
-          <div class="kpi-sub">All Family Members</div>
+
+      <!-- Block 1: Document Pending -->
+      <div class="home-block block-pending">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <span>📄</span>
+            <span class="block-title">Document Pending</span>
+          </div>
+          <span class="count-pill" id="cntPending">0</span>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Active Policies</div>
-          <div class="kpi-val" id="kActive" style="color: var(--success);">0</div>
-          <div class="kpi-sub">In-Force & Running</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Document Pending</div>
-          <div class="kpi-val" id="kDocPending" style="color: var(--danger);">0</div>
-          <div class="kpi-sub">Missing Premium / Policy Doc</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Closing Balance</div>
-          <div class="kpi-val" id="kBalance">₹0</div>
-          <div class="kpi-sub">Recorded Fund / Value</div>
-        </div>
+        <div id="homeBlockPending"></div>
       </div>
 
-      <div class="sec-head">
-        <h2>⚠️ Document Pending & Due Soon</h2>
-        <button class="link-action" onclick="navigateTo('policies')">All Policies →</button>
+      <!-- Block 2: Due Soon -->
+      <div class="home-block block-due">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <span>⏰</span>
+            <span class="block-title">Due Soon</span>
+          </div>
+          <span class="count-pill" id="cntDueSoon">0</span>
+        </div>
+        <div id="homeBlockDueSoon"></div>
       </div>
-      <div id="homeAlertList"></div>
+
+      <!-- Block 3: Due Date Expired -->
+      <div class="home-block block-expired">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <span>🚨</span>
+            <span class="block-title">Due Date Expired</span>
+          </div>
+          <span class="count-pill" id="cntExpired">0</span>
+        </div>
+        <div id="homeBlockExpired"></div>
+      </div>
+
+      <!-- Block 4: Active Policies -->
+      <div class="home-block block-active">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <span>✅</span>
+            <span class="block-title">Active Policies</span>
+          </div>
+          <span class="count-pill" id="cntActive">0</span>
+        </div>
+        <div id="homeBlockActive"></div>
+      </div>
+
     </section>
 
-    <!-- 2. ALL POLICIES -->
+    <!-- 2. ALL POLICIES VIEW -->
     <section id="view-policies" class="view">
+      <div class="sec-head">
+        <h2>📋 All Family Policies</h2>
+      </div>
       <div class="filters">
         <input type="text" class="full" id="qSearch" placeholder="Search holder, company, policy no, month..." oninput="renderPolicies()" />
         <select id="fHolder" onchange="renderPolicies()">
           <option value="ALL">All Holders</option>
         </select>
-        <select id="fDocStatus" onchange="renderPolicies()">
-          <option value="ALL">All Doc Status</option>
+        <select id="fStatus" onchange="renderPolicies()">
+          <option value="ALL">All Status</option>
           <option value="PENDING">Document Pending</option>
-          <option value="COMPLETE">Docs Attached</option>
+          <option value="DUE_SOON">Due Soon</option>
+          <option value="EXPIRED">Due Date Expired</option>
+          <option value="ACTIVE">Active</option>
         </select>
       </div>
       <div id="policiesList"></div>
@@ -629,6 +849,7 @@
             <select id="f_status">
               <option value="Active">Active</option>
               <option value="Due Soon">Due Soon</option>
+              <option value="Expired">Expired</option>
               <option value="Matured">Matured</option>
             </select>
           </div>
@@ -689,15 +910,13 @@
           </div>
         </div>
 
-        <!-- Mandatory & Optional Documents Section -->
         <div class="sec-head" style="margin-top: 8px;">
           <h2>📁 Documents (Premium & Policy Must • Others Optional)</h2>
         </div>
 
-        <!-- 1. Premium Document (Must) -->
         <div class="doc-slot">
           <div class="doc-slot-head">
-            <span>1. Premium Receipt / Proof</span>
+            <span>1. Premium Document</span>
             <span class="req-tag">MUST</span>
           </div>
           <div class="fg" style="margin-bottom:6px;">
@@ -709,14 +928,13 @@
           </div>
         </div>
 
-        <!-- 2. Policy Document (Must) -->
         <div class="doc-slot">
           <div class="doc-slot-head">
             <span>2. Policy Document</span>
             <span class="req-tag">MUST</span>
           </div>
           <div class="fg" style="margin-bottom:6px;">
-            <input type="url" id="d_pol_link" placeholder="Google Drive / Cloud Link for Policy Bond" />
+            <input type="url" id="d_pol_link" placeholder="Google Drive / Cloud Link for Policy Document" />
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px;">
             <input type="file" id="d_pol_file" accept=".pdf,image/*" onchange="handleFilePick(this, 'pol')" />
@@ -724,7 +942,6 @@
           </div>
         </div>
 
-        <!-- 3. Others Document (Optional + Add More) -->
         <div class="doc-slot">
           <div class="doc-slot-head">
             <span>3. Others Document</span>
@@ -739,7 +956,6 @@
           </div>
         </div>
 
-        <!-- Dynamic Extra Optional Documents -->
         <div id="extraDocsContainer"></div>
         <button type="button" class="btn-secondary" style="width:100%; margin-bottom:12px;" onclick="addExtraDocSlot()">
           + Add Another Optional Document
@@ -749,22 +965,22 @@
       </form>
     </section>
 
-    <!-- 4. DOCUMENTS VAULT VIEW -->
+    <!-- 4. DOCS VAULT WITH VIEW & SHARE -->
     <section id="view-docs" class="view">
       <div class="sec-head">
-        <h2>📂 Documents Status (Pending vs Attached)</h2>
+        <h2>📂 Documents Vault (View & Share)</h2>
       </div>
-      <div id="docsOverviewList"></div>
+      <div id="docsVaultList"></div>
     </section>
 
-    <!-- 5. BACKUP & DATA VIEW -->
+    <!-- 5. BACKUP VIEW -->
     <section id="view-backup" class="view">
       <div class="sec-head">
-        <h2>⚙️ Data Backup & Reset</h2>
+        <h2>⚙️ Backup & Restore</h2>
       </div>
       <div class="panel">
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          All 28 policy records and attached document links/files are saved in local storage. Export a JSON backup anytime.
+          Export or restore JSON backup of all policies and documents anytime.
         </p>
         <div class="frow">
           <button type="button" class="act-btn act-pay" style="padding:11px;" onclick="exportDataJSON()">⬇️ Export JSON</button>
@@ -773,7 +989,7 @@
             <input type="file" accept=".json" style="display:none;" onchange="importDataJSON(event)" />
           </label>
         </div>
-        <button type="button" class="btn-secondary" style="width:100%; margin-top:12px; color:var(--danger);" onclick="resetToOriginal28()">
+        <button type="button" class="btn-secondary" style="width:100%; margin-top:12px; color:#b91c1c;" onclick="resetToOriginal28()">
           ↺ Restore Original 28 Excel Records
         </button>
       </div>
@@ -781,28 +997,17 @@
 
   </main>
 
-  <!-- Document Viewer / Quick Attach Modal -->
-  <div class="modal-bg" id="docModal" onclick="closeModalById('docModal', event)">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong id="docModalTitle" style="font-size:15px;">📁 Policy Documents</strong>
-        <button class="link-action" onclick="closeModalById('docModal')">✕ Close</button>
-      </div>
-      <div id="docModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Reminder & WhatsApp Modal -->
+  <!-- Reminder & Share Modal -->
   <div class="modal-bg" id="remModal" onclick="closeModalById('remModal', event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:15px;">🔔 Renewal Reminder & WhatsApp Share</strong>
+        <strong id="remModalTitle" style="font-size:15px;">📲 Share Details</strong>
         <button class="link-action" onclick="closeModalById('remModal')">✕ Close</button>
       </div>
-      <div class="doc-preview-box" id="remPreviewText"></div>
+      <div class="preview-box" id="remPreviewText"></div>
       <div class="frow">
         <button class="act-btn act-wa" style="padding:11px; font-size:13px;" onclick="sendViaWhatsApp()">📲 Open WhatsApp</button>
-        <button class="act-btn act-pay" style="padding:11px; font-size:13px;" onclick="copyReminder()">📋 Copy Reminder</button>
+        <button class="act-btn act-pay" style="padding:11px; font-size:13px;" onclick="copyReminder()">📋 Copy Text</button>
       </div>
     </div>
   </div>
@@ -834,9 +1039,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_KEY = 'agarwal_family_policies_v3';
+    const DB_KEY = 'agarwal_family_policies_v4';
 
-    // Exact 28 records from the provided Excel sheet
     const INITIAL_28_POLICIES = [
       { id: 'p1', holder: 'NILAY AGARWAL', category: 'LIC', company: 'LIC', accType: 'LIC', policyNo: '405910237', startDate: '28-03-2019', premium: 47171, freq: 'Yearly', nextDue: '28-03-2027', month: 'Mar', term: 16, maturity: '28-03-2035', status: 'Active', lastPay: '27-03-2025', closing: 334442, wa: '', docs: {} },
       { id: 'p2', holder: 'NILAY AGARWAL', category: 'LIC', company: 'BAJAJ ALLIANZ', accType: 'BAJAJ ALLIANZ', policyNo: '0049095696', startDate: '20-04-2007', premium: 10000, freq: 'Yearly', nextDue: '20-04-2027', month: 'Apr', term: 10, maturity: '20-04-2017', status: 'Matured', lastPay: '', closing: 0, wa: '', docs: {} },
@@ -877,7 +1081,8 @@
     }
 
     let historyStack = ['home'];
-    let activeRemItem = null;
+    let shareTextBuffer = '';
+    let sharePhoneBuffer = '';
     let tempDocs = {
       prem: { link: '', fileName: '', fileData: '' },
       pol: { link: '', fileName: '', fileData: '' },
@@ -900,29 +1105,55 @@
       return '₹' + (Number(n) || 0).toLocaleString('en-IN');
     }
 
-    // Must-have docs check: Premium + Policy Document
+    // Parse DD-MM-YYYY or YYYY-MM-DD safely
+    function parseDateSafe(str) {
+      if (!str) return null;
+      const clean = str.trim();
+      const dmy = clean.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+      if (dmy) {
+        return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+      }
+      const parsed = new Date(clean);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function isDueExpired(item) {
+      if (item.status === 'Expired') return true;
+      const dt = parseDateSafe(item.nextDue);
+      if (!dt) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      dt.setHours(0, 0, 0, 0);
+      return dt < today;
+    }
+
+    function isDueSoon(item) {
+      if (isDueExpired(item)) return false;
+      if (item.status === 'Due Soon') return true;
+      const dt = parseDateSafe(item.nextDue);
+      if (!dt) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      dt.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((dt - today) / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 30;
+    }
+
     function isDocPending(item) {
       const d = item.docs || {};
-      const hasPrem = Boolean((d.prem && (d.prem.link || d.prem.fileData)));
-      const hasPol = Boolean((d.pol && (d.pol.link || d.pol.fileData)));
+      const hasPrem = Boolean(d.prem && (d.prem.link || d.prem.fileData));
+      const hasPol = Boolean(d.pol && (d.pol.link || d.pol.fileData));
       return !(hasPrem && hasPol);
     }
 
-    function countAttachedDocs(item) {
-      const d = item.docs || {};
-      let c = 0;
-      if (d.prem && (d.prem.link || d.prem.fileData)) c++;
-      if (d.pol && (d.pol.link || d.pol.fileData)) c++;
-      if (d.oth && (d.oth.link || d.oth.fileData)) c++;
-      if (Array.isArray(d.extras)) {
-        d.extras.forEach(ex => {
-          if (ex.link || ex.fileData) c++;
-        });
-      }
-      return c;
+    function getPrimaryBucket(item) {
+      if (isDocPending(item)) return 'PENDING';
+      if (isDueExpired(item)) return 'EXPIRED';
+      if (isDueSoon(item)) return 'DUE_SOON';
+      return 'ACTIVE';
     }
 
-    // Always-visible Back button + browser history support
+    // Always-visible In-App Back Button
     function navigateTo(view, fromBack = false) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       const el = document.getElementById('view-' + view);
@@ -942,10 +1173,6 @@
     }
 
     function goBackApp() {
-      if (document.getElementById('docModal').classList.contains('open')) {
-        closeModalById('docModal');
-        return;
-      }
       if (document.getElementById('remModal').classList.contains('open')) {
         closeModalById('remModal');
         return;
@@ -954,7 +1181,7 @@
         historyStack.pop();
         navigateTo(historyStack[historyStack.length - 1], true);
       } else {
-        toast('Already on Home screen');
+        toast('You are on Home screen');
       }
     }
 
@@ -965,108 +1192,84 @@
       }
     });
 
-    function statusBadge(st) {
-      if (st === 'Active') return `<span class="badge b-active">Active</span>`;
-      if (st === 'Due Soon') return `<span class="badge b-due">Due Soon</span>`;
-      return `<span class="badge b-matured">${st || 'Matured'}</span>`;
-    }
-
-    function docBadge(item) {
-      const pending = isDocPending(item);
-      const cnt = countAttachedDocs(item);
-      if (pending) {
-        return `<span class="badge b-doc-pending">Document Pending</span>`;
-      }
-      return `<span class="badge b-doc-ok">Docs Ready (${cnt})</span>`;
-    }
-
-    function policyCardHTML(item) {
+    // Home Page: Separate Blocks, List Only, Only Edit & Delete Buttons
+    function renderHomeListRow(item) {
       return `
-        <div class="p-card">
-          <div class="p-top">
-            <div>
-              <div class="p-holder">${item.holder}</div>
-              <div class="p-sub">${item.company} • ${item.category} • #${item.policyNo}</div>
-            </div>
-            <div class="badges-row">
-              ${statusBadge(item.status)}
-              ${docBadge(item)}
-            </div>
+        <div class="home-list-item">
+          <div>
+            <div class="home-item-name">${item.holder} • ${item.company}</div>
+            <div class="home-item-sub">#${item.policyNo} • ${fmtINR(item.premium)} • Due: ${item.nextDue || '-'}</div>
           </div>
-
-          <div class="p-grid">
-            <div class="p-cell">
-              <span>Premium</span>
-              <strong>${fmtINR(item.premium)}</strong>
-            </div>
-            <div class="p-cell">
-              <span>Next Due</span>
-              <strong>${item.nextDue || '-'}</strong>
-            </div>
-            <div class="p-cell">
-              <span>Closing Bal.</span>
-              <strong>${item.closing ? fmtINR(item.closing) : '-'}</strong>
-            </div>
-          </div>
-
-          <div class="p-meta-line">
-            <span>Freq: <b>${item.freq || '-'}</b></span>
-            <span>Month: <b>${item.month || '-'}</b></span>
-            <span>Term: <b>${item.term || 0} Yr</b></span>
-            <span>Maturity: <b>${item.maturity || '-'}</b></span>
-          </div>
-
-          <div class="p-btns">
-            <button class="act-btn act-pay" onclick="markPaidSimple('${item.id}')">✓ Paid</button>
-            <button class="act-btn act-rem" onclick="openReminderModal('${item.id}')">🔔 Remind</button>
-            <button class="act-btn act-wa" onclick="quickWhatsApp('${item.id}')">📲 WA</button>
-            <button class="act-btn act-doc" onclick="openDocModal('${item.id}')">📁 Docs</button>
-          </div>
-
-          <div class="p-foot">
-            <span style="color:var(--muted);">Account: ${item.accType || '-'}</span>
-            <div style="display:flex; gap:12px;">
-              <button class="link-action" onclick="editRecord('${item.id}')">✏️ Edit</button>
-              <button class="link-action" style="color:var(--danger);" onclick="deleteRecord('${item.id}')">🗑️ Delete</button>
-            </div>
+          <div class="home-item-actions">
+            <button class="mini-btn mini-edit" onclick="editRecord('${item.id}')">✏️ Edit</button>
+            <button class="mini-btn mini-del" onclick="deleteRecord('${item.id}')">🗑️ Delete</button>
           </div>
         </div>
       `;
     }
 
-    function renderHome() {
-      document.getElementById('kTotal').textContent = dataList.length;
-      document.getElementById('kActive').textContent = dataList.filter(x => x.status === 'Active').length;
-      const pendingItems = dataList.filter(x => isDocPending(x));
-      document.getElementById('kDocPending').textContent = pendingItems.length;
-      const totalBal = dataList.reduce((acc, x) => acc + (Number(x.closing) || 0), 0);
-      document.getElementById('kBalance').textContent = fmtINR(totalBal);
+    function renderHomeBlocks() {
+      const pendingList = dataList.filter(x => isDocPending(x));
+      const expiredList = dataList.filter(x => isDueExpired(x));
+      const dueSoonList = dataList.filter(x => isDueSoon(x));
+      const activeList = dataList.filter(x => x.status === 'Active' && !isDueExpired(x) && !isDueSoon(x));
 
-      const alerts = dataList.filter(x => isDocPending(x) || x.status === 'Due Soon');
-      document.getElementById('homeAlertList').innerHTML = alerts.length
-        ? alerts.slice(0, 12).map(policyCardHTML).join('')
-        : `<div class="p-card" style="text-align:center; color:var(--muted);">All policies up to date!</div>`;
+      document.getElementById('cntPending').textContent = pendingList.length;
+      document.getElementById('cntDueSoon').textContent = dueSoonList.length;
+      document.getElementById('cntExpired').textContent = expiredList.length;
+      document.getElementById('cntActive').textContent = activeList.length;
+
+      document.getElementById('homeBlockPending').innerHTML = pendingList.length
+        ? pendingList.map(renderHomeListRow).join('')
+        : `<div class="empty-note">No pending documents</div>`;
+
+      document.getElementById('homeBlockDueSoon').innerHTML = dueSoonList.length
+        ? dueSoonList.map(renderHomeListRow).join('')
+        : `<div class="empty-note">No policies due soon</div>`;
+
+      document.getElementById('homeBlockExpired').innerHTML = expiredList.length
+        ? expiredList.map(renderHomeListRow).join('')
+        : `<div class="empty-note">No expired due dates</div>`;
+
+      document.getElementById('homeBlockActive').innerHTML = activeList.length
+        ? activeList.map(renderHomeListRow).join('')
+        : `<div class="empty-note">No active policies</div>`;
     }
 
+    // Policies Tab
     function populateHolderFilter() {
       const sel = document.getElementById('fHolder');
-      const current = sel.value;
+      const cur = sel.value;
       const holders = [...new Set(dataList.map(x => x.holder))];
       sel.innerHTML = `<option value="ALL">All Holders (${holders.length})</option>` +
         holders.map(h => `<option value="${h}">${h}</option>`).join('');
-      if (holders.includes(current)) sel.value = current;
+      if (holders.includes(cur)) sel.value = cur;
+    }
+
+    function statusPill(item) {
+      if (isDueExpired(item)) return `<span class="badge b-exp">Due Expired</span>`;
+      if (isDueSoon(item)) return `<span class="badge b-due">Due Soon</span>`;
+      return `<span class="badge b-act">${item.status || 'Active'}</span>`;
+    }
+
+    function docPill(item) {
+      return isDocPending(item)
+        ? `<span class="badge b-doc-pend">Document Pending</span>`
+        : `<span class="badge b-doc-ok">Docs Ready</span>`;
     }
 
     function renderPolicies() {
       populateHolderFilter();
       const q = (document.getElementById('qSearch').value || '').toLowerCase();
       const holder = document.getElementById('fHolder').value;
-      const docFilter = document.getElementById('fDocStatus').value;
+      const stFilter = document.getElementById('fStatus').value;
 
       const list = dataList.filter(x => {
         if (holder !== 'ALL' && x.holder !== holder) return false;
-        if (docFilter === 'PENDING' && !isDocPending(x)) return false;
-        if (docFilter === 'COMPLETE' && isDocPending(x)) return false;
+        if (stFilter === 'PENDING' && !isDocPending(x)) return false;
+        if (stFilter === 'DUE_SOON' && !isDueSoon(x)) return false;
+        if (stFilter === 'EXPIRED' && !isDueExpired(x)) return false;
+        if (stFilter === 'ACTIVE' && !(x.status === 'Active' && !isDueExpired(x))) return false;
         if (!q) return true;
         return (
           (x.holder || '').toLowerCase().includes(q) ||
@@ -1078,42 +1281,148 @@
       });
 
       document.getElementById('policiesList').innerHTML = list.length
-        ? list.map(policyCardHTML).join('')
+        ? list.map(item => `
+          <div class="p-card">
+            <div class="p-top">
+              <div>
+                <div class="p-holder">${item.holder}</div>
+                <div class="p-sub">${item.company} • ${item.category} • #${item.policyNo}</div>
+              </div>
+              <div class="badges-row">
+                ${statusPill(item)}
+                ${docPill(item)}
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="p-cell"><span>Premium</span><strong>${fmtINR(item.premium)}</strong></div>
+              <div class="p-cell"><span>Next Due</span><strong>${item.nextDue || '-'}</strong></div>
+              <div class="p-cell"><span>Closing</span><strong>${item.closing ? fmtINR(item.closing) : '-'}</strong></div>
+            </div>
+            <div class="p-btns">
+              <button class="act-btn act-pay" onclick="markPaidSimple('${item.id}')">✓ Paid</button>
+              <button class="act-btn act-rem" onclick="openPolicyReminder('${item.id}')">🔔 Remind</button>
+              <button class="act-btn act-wa" onclick="quickPolicyWhatsApp('${item.id}')">📲 WA</button>
+              <button class="act-btn act-doc" onclick="navigateTo('docs')">📁 Docs</button>
+            </div>
+            <div class="p-foot">
+              <span style="color:var(--muted);">Freq: ${item.freq || '-'} • Month: ${item.month || '-'}</span>
+              <div style="display:flex; gap:12px;">
+                <button class="link-action" onclick="editRecord('${item.id}')">✏️ Edit</button>
+                <button class="link-action" style="color:#b91c1c;" onclick="deleteRecord('${item.id}')">🗑️ Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('')
         : `<div class="p-card" style="text-align:center; color:var(--muted);">No matching policies found.</div>`;
     }
 
-    function renderDocsOverview() {
-      const sorted = [...dataList].sort((a, b) => (isDocPending(b) ? 1 : 0) - (isDocPending(a) ? 1 : 0));
-      document.getElementById('docsOverviewList').innerHTML = sorted.map(item => {
-        const d = item.docs || {};
-        const premOk = Boolean(d.prem && (d.prem.link || d.prem.fileData));
-        const polOk = Boolean(d.pol && (d.pol.link || d.pol.fileData));
-        const othOk = Boolean(d.oth && (d.oth.link || d.oth.fileData));
-        const extraCnt = Array.isArray(d.extras) ? d.extras.filter(e => e.link || e.fileData).length : 0;
+    // Docs Vault Tab with View & Share Options
+    function collectAllDocsForPolicy(item) {
+      const d = item.docs || {};
+      const arr = [
+        { key: 'prem', label: '1. Premium Document (Must)', obj: d.prem || {} },
+        { key: 'pol', label: '2. Policy Document (Must)', obj: d.pol || {} },
+        { key: 'oth', label: '3. Others Document (Optional)', obj: d.oth || {} }
+      ];
+      (d.extras || []).forEach((ex, i) => {
+        arr.push({ key: 'ex_' + i, label: `Extra Doc: ${ex.title || 'Optional #' + (i + 1)}`, obj: ex });
+      });
+      return arr;
+    }
 
+    function renderDocsVault() {
+      document.getElementById('docsVaultList').innerHTML = dataList.map(item => {
+        const entries = collectAllDocsForPolicy(item);
         return `
           <div class="p-card">
             <div class="p-top">
               <div>
                 <div class="p-holder">${item.holder} — ${item.company}</div>
-                <div class="p-sub">Policy #${item.policyNo} • Due: ${item.nextDue || '-'}</div>
+                <div class="p-sub">Policy #${item.policyNo} • ${item.category}</div>
               </div>
-              ${docBadge(item)}
+              ${docPill(item)}
             </div>
-            <div class="p-meta-line" style="margin-top:8px;">
-              <span>Premium Doc: <b>${premOk ? '✅ Attached' : '❌ Pending'}</b></span>
-              <span>Policy Doc: <b>${polOk ? '✅ Attached' : '❌ Pending'}</b></span>
-              <span>Others: <b>${othOk ? '✅ Attached' : 'Optional'}</b>${extraCnt ? ` (+${extraCnt})` : ''}</span>
+
+            ${entries.map((en, idx) => {
+              const hasLink = Boolean(en.obj.link && en.obj.link.trim());
+              const hasFile = Boolean(en.obj.fileData);
+              const ready = hasLink || hasFile;
+              return `
+                <div class="doc-entry">
+                  <div>
+                    <div class="doc-entry-title">${en.label}</div>
+                    <div class="doc-entry-sub">
+                      ${ready
+                        ? (hasLink ? en.obj.link : ('File: ' + (en.obj.fileName || 'Uploaded Doc')))
+                        : 'Not attached yet'}
+                    </div>
+                  </div>
+                  <div class="doc-entry-btns">
+                    <button class="mini-btn act-pay" onclick="viewSpecificDoc('${item.id}', ${idx})">👁️ View</button>
+                    <button class="mini-btn act-wa" onclick="shareSpecificDoc('${item.id}', ${idx})">📲 Share</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <div style="margin-top:10px; text-align:right;">
+              <button class="link-action" onclick="editRecord('${item.id}')">+ Add / Edit Documents →</button>
             </div>
-            <button class="act-btn act-doc" style="width:100%;" onclick="openDocModal('${item.id}')">
-              📁 Manage / View Documents
-            </button>
           </div>
         `;
       }).join('');
     }
 
-    // Form & File/Link Handling
+    function viewSpecificDoc(policyId, entryIdx) {
+      const item = dataList.find(x => x.id === policyId);
+      if (!item) return;
+      const entries = collectAllDocsForPolicy(item);
+      const en = entries[entryIdx];
+      if (!en) return;
+
+      const link = en.obj.link && en.obj.link.trim();
+      const fileData = en.obj.fileData;
+
+      if (link) {
+        window.open(link, '_blank');
+      } else if (fileData) {
+        const w = window.open();
+        if (w) {
+          w.document.write(`<iframe src="${fileData}" style="width:100%;height:100%;border:none;"></iframe>`);
+        } else {
+          toast('Please allow popup to view file');
+        }
+      } else {
+        toast('No document attached yet. Click Add / Edit Documents.');
+      }
+    }
+
+    function shareSpecificDoc(policyId, entryIdx) {
+      const item = dataList.find(x => x.id === policyId);
+      if (!item) return;
+      const entries = collectAllDocsForPolicy(item);
+      const en = entries[entryIdx];
+      if (!en) return;
+
+      const linkLine = (en.obj.link && en.obj.link.trim()) ? `\n🔗 Link: ${en.obj.link.trim()}` : '';
+      const fileLine = en.obj.fileName ? `\n📎 File: ${en.obj.fileName}` : '';
+      const statusLine = (linkLine || fileLine) ? '✅ Attached' : '⚠️ Pending';
+
+      shareTextBuffer =
+        `*Policy Document Share*\n` +
+        `👤 Holder: ${item.holder}\n` +
+        `🏢 Company: ${item.company} (${item.category})\n` +
+        `🔢 Policy/Acc No: ${item.policyNo}\n` +
+        `📁 Document: ${en.label} (${statusLine})` +
+        linkLine + fileLine;
+
+      sharePhoneBuffer = item.wa || '';
+      document.getElementById('remModalTitle').textContent = '📲 Share Document';
+      document.getElementById('remPreviewText').textContent = shareTextBuffer;
+      document.getElementById('remModal').classList.add('open');
+    }
+
+    // Form & Document Editing
     function openNewPolicyForm() {
       resetPolicyForm();
       navigateTo('add');
@@ -1138,16 +1447,13 @@
     function handleFilePick(input, slotKey) {
       const file = input.files && input.files[0];
       if (!file) return;
-      if (file.size > 1500000) {
-        toast('File large (>1.5MB). Drive link recommended!');
-      }
       const reader = new FileReader();
       reader.onload = ev => {
         tempDocs[slotKey].fileName = file.name;
         tempDocs[slotKey].fileData = ev.target.result;
-        const metaEl = document.getElementById('d_' + slotKey + '_meta');
-        if (metaEl) metaEl.textContent = '📎 ' + file.name;
-        toast('Attached: ' + file.name);
+        const meta = document.getElementById('d_' + slotKey + '_meta');
+        if (meta) meta.textContent = '📎 ' + file.name;
+        toast('Selected: ' + file.name);
       };
       reader.readAsDataURL(file);
     }
@@ -1163,15 +1469,14 @@
     }
 
     function renderExtraDocSlots() {
-      const box = document.getElementById('extraDocsContainer');
-      box.innerHTML = tempDocs.extras.map((ex, i) => `
+      document.getElementById('extraDocsContainer').innerHTML = tempDocs.extras.map((ex, i) => `
         <div class="doc-slot">
           <div class="doc-slot-head">
             <span>Extra Document #${i + 1}</span>
-            <button type="button" class="link-action" style="color:var(--danger);" onclick="removeExtraDocSlot(${i})">Remove</button>
+            <button type="button" class="link-action" style="color:#b91c1c;" onclick="removeExtraDocSlot(${i})">Remove</button>
           </div>
           <div class="fg" style="margin-bottom:6px;">
-            <input type="text" placeholder="Document Title (e.g. Receipt 2026 / Claim Form)" value="${ex.title || ''}"
+            <input type="text" placeholder="Document Title (e.g. Receipt / Claim)" value="${ex.title || ''}"
               oninput="tempDocs.extras[${i}].title = this.value" />
           </div>
           <div class="fg" style="margin-bottom:0;">
@@ -1189,7 +1494,7 @@
       tempDocs.oth.link = document.getElementById('d_oth_link').value.trim();
 
       const editId = document.getElementById('editId').value;
-      const item = {
+      const rec = {
         id: editId || ('p_' + Date.now()),
         holder: document.getElementById('f_holder').value.trim().toUpperCase(),
         category: document.getElementById('f_category').value.trim(),
@@ -1212,16 +1517,16 @@
 
       if (editId) {
         const idx = dataList.findIndex(x => x.id === editId);
-        if (idx !== -1) dataList[idx] = item;
-        toast('Policy & documents updated!');
+        if (idx !== -1) dataList[idx] = rec;
+        toast('Policy updated!');
       } else {
-        dataList.unshift(item);
-        toast('New policy added!');
+        dataList.unshift(rec);
+        toast('New policy saved!');
       }
 
       persistData();
       resetPolicyForm();
-      navigateTo('policies');
+      navigateTo('home');
     }
 
     function editRecord(id) {
@@ -1273,131 +1578,68 @@
       dataList = dataList.filter(x => x.id !== id);
       persistData();
       renderAll();
-      toast('Record deleted');
+      toast('Policy deleted');
     }
 
     function markPaidSimple(id) {
       const item = dataList.find(x => x.id === id);
       if (!item) return;
-      const today = new Date();
-      const dd = String(today.getDate()).padStart(2, '0');
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const yyyy = today.getFullYear();
-      item.lastPay = `${dd}-${mm}-${yyyy}`;
-      if (item.status === 'Due Soon') item.status = 'Active';
+      const t = new Date();
+      item.lastPay = `${String(t.getDate()).padStart(2, '0')}-${String(t.getMonth() + 1).padStart(2, '0')}-${t.getFullYear()}`;
+      item.status = 'Active';
       persistData();
       renderAll();
       toast('Marked paid on ' + item.lastPay);
     }
 
-    // Document Modal View & Open
-    function openDocModal(id) {
-      const item = dataList.find(x => x.id === id);
-      if (!item) return;
-      const d = item.docs || {};
-      document.getElementById('docModalTitle').textContent = `📁 ${item.holder} (#${item.policyNo})`;
-
-      const slots = [
-        { key: 'prem', label: '1. Premium Document', req: 'MUST', obj: d.prem || {} },
-        { key: 'pol', label: '2. Policy Document', req: 'MUST', obj: d.pol || {} },
-        { key: 'oth', label: '3. Others Document', req: 'OPTIONAL', obj: d.oth || {} }
-      ];
-
-      (d.extras || []).forEach((ex, idx) => {
-        slots.push({
-          key: 'ex_' + idx,
-          label: `Extra Doc: ${ex.title || 'Optional #' + (idx + 1)}`,
-          req: 'OPTIONAL',
-          obj: ex
-        });
-      });
-
-      document.getElementById('docModalBody').innerHTML = slots.map(s => {
-        const hasLink = Boolean(s.obj.link && s.obj.link.trim());
-        const hasFile = Boolean(s.obj.fileData);
-        const isMissing = !hasLink && !hasFile;
-
-        return `
-          <div class="doc-row-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:13px;">${s.label}</strong>
-              <span class="badge ${isMissing ? (s.req === 'MUST' ? 'b-doc-pending' : 'b-matured') : 'b-doc-ok'}">
-                ${isMissing ? (s.req === 'MUST' ? 'Document Pending' : 'Not Added') : 'Attached'}
-              </span>
-            </div>
-            <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px; word-break:break-all;">
-              ${hasLink ? `Link: ${s.obj.link}` : ''}${hasFile ? `<br/>File: ${s.obj.fileName || 'Uploaded File'}` : ''}${isMissing ? 'No link or file attached yet.' : ''}
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${hasLink ? `<button class="act-btn act-doc" onclick="window.open('${s.obj.link}', '_blank')">🔗 Open Link</button>` : ''}
-              ${hasFile ? `<button class="act-btn act-pay" onclick="openDataFile('${s.obj.fileData}')">📄 Open File</button>` : ''}
-              <button class="btn-secondary" onclick="closeModalById('docModal'); editRecord('${item.id}')">✏️ Upload / Add Link</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('docModal').classList.add('open');
-    }
-
-    function openDataFile(dataUrl) {
-      const win = window.open();
-      if (win) {
-        win.document.write(`<iframe src="${dataUrl}" style="width:100%;height:100%;border:none;"></iframe>`);
-      } else {
-        toast('Allow popup to view attached file');
-      }
-    }
-
-    // Reminder & WhatsApp Share
-    function buildRemMsg(item) {
-      const docState = isDocPending(item) ? '⚠️ Document Pending' : '✅ Documents Ready';
-      return `*Policy Reminder*\n` +
+    function buildPolicyReminderText(item) {
+      return `*Policy Renewal Reminder*\n` +
         `👤 Holder: ${item.holder}\n` +
         `🏢 Company: ${item.company} (${item.category})\n` +
-        `🔢 Policy/Acc No: ${item.policyNo}\n` +
+        `🔢 Policy No: ${item.policyNo}\n` +
         `💰 Premium: ${fmtINR(item.premium)} (${item.freq || 'Yearly'})\n` +
-        `📅 Next Due: ${item.nextDue || '-'} (${item.month || '-'})\n` +
-        `📌 Status: ${item.status} | ${docState}`;
+        `📅 Next Due: ${item.nextDue || '-'} (${item.month || '-'})`;
     }
 
-    function openReminderModal(id) {
+    function openPolicyReminder(id) {
       const item = dataList.find(x => x.id === id);
       if (!item) return;
-      activeRemItem = item;
-      document.getElementById('remPreviewText').textContent = buildRemMsg(item);
+      shareTextBuffer = buildPolicyReminderText(item);
+      sharePhoneBuffer = item.wa || '';
+      document.getElementById('remModalTitle').textContent = '🔔 Policy Reminder';
+      document.getElementById('remPreviewText').textContent = shareTextBuffer;
       document.getElementById('remModal').classList.add('open');
     }
 
+    function quickPolicyWhatsApp(id) {
+      const item = dataList.find(x => x.id === id);
+      if (!item) return;
+      shareTextBuffer = buildPolicyReminderText(item);
+      sharePhoneBuffer = item.wa || '';
+      sendViaWhatsApp();
+    }
+
     function copyReminder() {
-      if (!activeRemItem) return;
-      const txt = buildRemMsg(activeRemItem);
+      if (!shareTextBuffer) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => toast('Reminder copied!'));
+        navigator.clipboard.writeText(shareTextBuffer).then(() => toast('Copied!'));
       } else {
         const ta = document.createElement('textarea');
-        ta.value = txt;
+        ta.value = shareTextBuffer;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        toast('Reminder copied!');
+        toast('Copied!');
       }
     }
 
-    function quickWhatsApp(id) {
-      const item = dataList.find(x => x.id === id);
-      if (!item) return;
-      activeRemItem = item;
-      sendViaWhatsApp();
-    }
-
     function sendViaWhatsApp() {
-      if (!activeRemItem) return;
-      const encoded = encodeURIComponent(buildRemMsg(activeRemItem));
-      const phone = (activeRemItem.wa || '').replace(/\D/g, '');
-      const q = phone ? `phone=${phone}&text=${encoded}` : `text=${encoded}`;
+      if (!shareTextBuffer) return;
       copyReminder();
+      const encoded = encodeURIComponent(shareTextBuffer);
+      const phone = (sharePhoneBuffer || '').replace(/\D/g, '');
+      const q = phone ? `phone=${phone}&text=${encoded}` : `text=${encoded}`;
       try {
         window.location.href = `whatsapp://send?${q}`;
         setTimeout(() => window.open(`https://api.whatsapp.com/send?${q}`, '_blank'), 700);
@@ -1411,16 +1653,15 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Backup & Restore
     function exportDataJSON() {
       const blob = new Blob([JSON.stringify(dataList, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'agarwal_policies_backup.json';
+      a.download = 'family_policies_backup.json';
       a.click();
       URL.revokeObjectURL(url);
-      toast('Backup JSON exported');
+      toast('Backup exported');
     }
 
     function importDataJSON(ev) {
@@ -1434,7 +1675,7 @@
             dataList = parsed;
             persistData();
             renderAll();
-            toast('Backup imported!');
+            toast('Backup restored!');
           }
         } catch {
           toast('Invalid JSON file');
@@ -1444,17 +1685,17 @@
     }
 
     function resetToOriginal28() {
-      if (!confirm('Restore original Excel records? Any custom edits/uploads may be overwritten unless exported.')) return;
+      if (!confirm('Restore original Excel policy records?')) return;
       dataList = JSON.parse(JSON.stringify(INITIAL_28_POLICIES));
       persistData();
       renderAll();
-      toast('Original Excel records restored!');
+      toast('Original records restored!');
     }
 
     function renderAll() {
-      renderHome();
+      renderHomeBlocks();
       renderPolicies();
-      renderDocsOverview();
+      renderDocsVault();
     }
 
     renderAll();
